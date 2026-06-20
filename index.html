@@ -1,0 +1,2901 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Brújula de decisión Colombia 2026</title>
+<style>
+:root {
+  --font-sans: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --bg-0: #fff8ef;
+  --bg-1: #f8efe4;
+  --bg-2: #fffdf8;
+  --surface: rgba(255, 250, 243, .88);
+  --surface-strong: #fffaf3;
+  --surface-muted: #f1e6da;
+  --text: #1d252c;
+  --muted: #667085;
+  --muted-2: #8b7665;
+  --line: rgba(96, 73, 52, .18);
+  --line-strong: rgba(31, 37, 44, .35);
+  --danger: #d24b3f;
+  --warning-bg: #fff1d1;
+  --warning-text: #7d5100;
+  --blue: #2f80d8;
+  --blue-strong: #185fa5;
+  --orange: #d8643b;
+  --orange-strong: #993c1d;
+  --green: #1d9e75;
+  --purple: #6652c8;
+  --radius-sm: 12px;
+  --radius-md: 18px;
+  --radius-lg: 28px;
+  --shadow-card: 0 24px 85px rgba(36, 28, 20, .14);
+  --shadow-soft: 0 12px 34px rgba(36, 28, 20, .08);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  min-height: 100vh;
+  font-family: var(--font-sans);
+  color: var(--text);
+  background:
+    radial-gradient(circle at 6% 10%, rgba(47,128,216,.18), transparent 30%),
+    radial-gradient(circle at 96% 12%, rgba(216,100,59,.16), transparent 28%),
+    radial-gradient(circle at 50% 100%, rgba(29,158,117,.10), transparent 34%),
+    linear-gradient(135deg, var(--bg-0) 0%, var(--bg-1) 52%, var(--bg-2) 100%);
+  padding: clamp(10px, 3vw, 28px);
+}
+button, input { font: inherit; }
+button { -webkit-tap-highlight-color: transparent; }
+.app-shell {
+  width: min(1040px, 100%);
+  margin: 0 auto;
+  min-height: calc(100vh - clamp(20px, 6vw, 56px));
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
+  padding: clamp(18px, 4.2vw, 48px);
+  backdrop-filter: blur(16px);
+  position: relative;
+  overflow: hidden;
+}
+.app-shell::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(140deg, rgba(255,255,255,.48), transparent 40%);
+  pointer-events: none;
+}
+.screen { display: none; position: relative; z-index: 1; padding: .5rem 0; }
+.screen.active { display: block; animation: screenFade .24s ease-out; }
+@keyframes screenFade { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+.kicker, .section-label, .dim-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  font-weight: 750;
+  color: #8a6d4f;
+  letter-spacing: .09em;
+  text-transform: uppercase;
+  margin-bottom: .75rem;
+}
+.kicker::before, .section-label::before, .dim-label::before { content: ""; width: 8px; height: 8px; border-radius: 99px; background: currentColor; opacity: .75; }
+.intro-title, .results-header {
+  font-size: clamp(34px, 6vw, 64px);
+  line-height: .98;
+  font-weight: 820;
+  letter-spacing: -0.055em;
+  max-width: 810px;
+  margin-bottom: .9rem;
+}
+.intro-sub, .results-sub {
+  font-size: clamp(15px, 2vw, 18px);
+  color: var(--muted);
+  line-height: 1.65;
+  max-width: 820px;
+  margin-bottom: 1.5rem;
+}
+.intro-actions, .results-actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 1rem; }
+.meta-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 1.25rem 0 1.7rem;
+}
+.meta-pill {
+  padding: 7px 10px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  color: var(--muted-2);
+  background: rgba(255,255,255,.40);
+  font-size: 12px;
+  font-weight: 650;
+}
+.intro-layers { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin: 1.25rem 0 1.5rem; }
+.layer-card, .indicator-card, .profile-card, .ponder-item, .weighted-row, .question-card {
+  background: rgba(255,255,255,.42);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-soft);
+}
+.layer-card { min-height: 152px; padding: 1.05rem; }
+.layer-num { font-size: 12px; color: var(--muted-2); font-weight: 800; letter-spacing: .08em; text-transform: uppercase; margin-bottom: 8px; }
+.layer-title { font-size: 16px; font-weight: 780; margin-bottom: 8px; letter-spacing: -.01em; }
+.layer-desc { font-size: 13px; color: var(--muted); line-height: 1.55; }
+
+.btn-primary, .btn-sec, .btn-ghost {
+  min-height: 46px;
+  border-radius: 15px;
+  padding: 10px 18px;
+  font-size: 14px;
+  font-weight: 760;
+  cursor: pointer;
+  transition: transform .14s ease, box-shadow .14s ease, opacity .14s ease, background .14s ease, border-color .14s ease;
+}
+.btn-primary {
+  background: #1f2428;
+  color: #fffaf3;
+  border: 1px solid #1f2428;
+  box-shadow: 0 14px 32px rgba(31,36,40,.18);
+}
+.btn-primary:hover, .btn-sec:hover, .btn-ghost:hover { transform: translateY(-1px); }
+.btn-primary:hover { opacity: .92; box-shadow: 0 18px 36px rgba(31,36,40,.20); }
+.btn-primary:disabled { opacity: .42; cursor: not-allowed; transform: none; box-shadow: none; }
+.btn-sec { background: rgba(255,255,255,.46); border: 1px solid var(--line); color: var(--text); }
+.btn-ghost { background: transparent; border: 1px dashed rgba(31,37,44,.26); color: var(--muted); }
+.btn-ghost:hover { color: var(--text); background: rgba(255,255,255,.45); border-style: solid; }
+
+.progress-bar-wrap { background: var(--surface-muted); border-radius: 999px; height: 9px; margin-bottom: 1.5rem; overflow: hidden; }
+.progress-bar-fill { background: linear-gradient(90deg, var(--blue), var(--orange)); height: 100%; border-radius: 999px; transition: width .28s ease; }
+.question-card { padding: clamp(16px, 3vw, 26px); margin-bottom: 1rem; }
+.dim-title { font-size: 14px; color: var(--muted); margin-top: -.25rem; margin-bottom: 1.2rem; }
+.aspect-title { font-size: clamp(22px, 3vw, 32px); line-height: 1.18; letter-spacing: -.028em; max-width: 840px; margin-bottom: .75rem; font-weight: 800; }
+.aspect-counter { color: var(--muted); font-size: 13px; margin-bottom: 1.15rem; }
+.options-list { display: grid; gap: 10px; margin-bottom: .25rem; }
+.opt-btn {
+  width: 100%;
+  background: rgba(255,250,243,.82);
+  border: 1px solid rgba(96,73,52,.22);
+  border-radius: 18px;
+  padding: 1rem 3.1rem 1rem 1rem;
+  text-align: left;
+  cursor: pointer;
+  font-size: 14px;
+  color: var(--text);
+  line-height: 1.55;
+  min-height: 58px;
+  box-shadow: 0 4px 18px rgba(36,28,20,.04);
+  position: relative;
+  transition: transform .14s ease, background .14s ease, border-color .14s ease, box-shadow .14s ease;
+}
+.opt-btn:hover { transform: translateY(-1px); background: #fff4e8; border-color: rgba(31,37,44,.45); }
+.opt-btn.selected { border: 2px solid var(--text); background: #fff0df; box-shadow: 0 12px 30px rgba(36,28,20,.10); }
+.opt-btn.selected::after { content: "✓"; position: absolute; right: 16px; top: 15px; width: 25px; height: 25px; border-radius: 99px; display: grid; place-items: center; background: var(--text); color: #fffaf3; font-weight: 900; }
+.opt-btn.noinfo { color: var(--muted); font-style: italic; border-style: dashed; background: rgba(255,255,255,.44); }
+.nav-row { display: flex; gap: 10px; justify-content: space-between; align-items: center; margin-top: 1rem; }
+.nav-row .nav-left, .nav-row .nav-right { display: flex; gap: 10px; align-items: center; }
+
+.ponder-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin: 1rem 0 1.4rem; }
+.ponder-item { padding: .92rem 1rem; background: rgba(255,255,255,.48); }
+.ponder-name { font-size: 14px; font-weight: 760; margin-bottom: 9px; }
+.ponder-row { display: flex; align-items: center; gap: 12px; }
+.ponder-row input[type=range] { flex: 1; accent-color: #1f2428; }
+.ponder-val { font-weight: 800; min-width: 30px; text-align: right; }
+.points-left {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  background: var(--surface-muted);
+  border-radius: 999px;
+  padding: 8px 12px;
+  font-size: 13px;
+  color: var(--muted);
+  margin-bottom: .3rem;
+}
+.points-val { color: var(--text); font-weight: 850; }
+
+.result-section { margin-bottom: 2rem; }
+.result-section-title { font-size: 18px; font-weight: 820; margin-bottom: .8rem; padding-bottom: .55rem; border-bottom: 1px solid var(--line); letter-spacing: -.015em; }
+.affin-legend { display: flex; justify-content: space-between; gap: 10px; font-size: 12px; color: var(--muted); margin-bottom: 10px; }
+.affin-grid { display: grid; gap: 10px; }
+.affin-row { display: grid; grid-template-columns: 165px 1fr; align-items: center; gap: 12px; }
+.affin-dim { font-size: 13px; color: var(--muted); }
+.affin-bar-wrap { flex: 1; background: var(--surface-muted); border-radius: 999px; height: 13px; position: relative; overflow: hidden; }
+.affin-bar-c { height: 100%; border-radius: 999px 0 0 999px; background: var(--blue); position: absolute; left: 0; top: 0; transition: width .55s ease; }
+.affin-bar-d { height: 100%; border-radius: 0 999px 999px 0; background: var(--orange); position: absolute; right: 0; top: 0; transition: width .55s ease; }
+.affin-center { width: 3px; height: 17px; background: rgba(31,37,44,.42); position: absolute; left: 50%; top: -2px; transform: translateX(-50%); z-index: 2; }
+.weighted-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: .72rem 1rem; margin-bottom: 8px; }
+.weighted-label { font-size: 13px; }
+.weighted-val { font-size: 13px; font-weight: 850; white-space: nowrap; }
+.weighted-explain { color: var(--muted); font-size: 13px; line-height: 1.55; margin: -.25rem 0 .9rem; max-width: 820px; }
+.weighted-contrib-card { background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: .95rem 1rem; margin-bottom: 10px; box-shadow: 0 9px 26px rgba(36,28,20,.055); }
+.weighted-contrib-head { display: flex; justify-content: space-between; gap: 12px; align-items: flex-start; margin-bottom: .65rem; }
+.weighted-theme-name { font-size: 14px; font-weight: 850; color: var(--text); }
+.weighted-theme-meta { color: var(--muted); font-size: 12px; margin-top: 2px; }
+.weighted-net { font-size: 13px; font-weight: 900; text-align: right; white-space: nowrap; }
+.weighted-formula { color: var(--muted); font-size: 12px; line-height: 1.45; margin-bottom: .6rem; }
+.net-bar { height: 12px; border-radius: 999px; background: var(--surface-muted); position: relative; overflow: hidden; }
+.net-bar-mid { position: absolute; left: 50%; top: -2px; width: 2px; height: 16px; background: rgba(31,37,44,.42); transform: translateX(-50%); z-index: 2; }
+.net-bar-fill { position: absolute; top: 0; height: 100%; border-radius: 999px; }
+.net-bar-fill.to-c { right: 50%; background: var(--blue); }
+.net-bar-fill.to-d { left: 50%; background: var(--orange); }
+.weighted-total-card { background: var(--surface-strong); border: 1px solid var(--line-strong); border-radius: 18px; padding: .95rem 1rem; margin-top: .9rem; }
+.weighted-total-main { display:flex; justify-content:space-between; gap:12px; align-items:center; margin-bottom:.45rem; }
+.weighted-total-detail { color: var(--muted); font-size: 12px; line-height: 1.45; }
+.val-cepeda { color: var(--blue-strong); }
+.val-espriella { color: var(--orange-strong); }
+.val-mix { color: var(--muted); }
+.indicators-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+.indicator-card { padding: 1rem; }
+.ind-title { font-size: 14px; font-weight: 820; margin-bottom: 8px; }
+.ind-score-row { display: flex; align-items: center; gap: 9px; margin-bottom: 8px; }
+.ind-score-bar { flex: 1; background: var(--surface-strong); border-radius: 999px; height: 9px; overflow: hidden; }
+.ind-score-fill { height: 100%; border-radius: 999px; }
+.ind-score-val { font-size: 13px; font-weight: 850; min-width: 32px; text-align: right; }
+.ind-desc { font-size: 12.5px; color: var(--muted); line-height: 1.55; }
+.profile-card { padding: 1.25rem; background: rgba(255,255,255,.46); }
+.profile-name { font-size: 17px; font-weight: 850; margin-bottom: 8px; }
+.profile-desc { font-size: 14px; color: var(--muted); line-height: 1.65; }
+.alert-card { background: var(--warning-bg); border: 1px solid rgba(186,117,23,.25); border-radius: var(--radius-sm); padding: .95rem 1rem; margin-bottom: 1rem; }
+.alert-text { font-size: 13px; color: var(--warning-text); line-height: 1.55; }
+.result-hero {
+  display: grid;
+  grid-template-columns: 1.2fr .8fr;
+  gap: 12px;
+  margin: 1rem 0 1.6rem;
+}
+.result-hero-card {
+  background: linear-gradient(140deg, rgba(255,255,255,.62), rgba(255,255,255,.32));
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-soft);
+  padding: 1.05rem;
+}
+.hero-label { font-size: 12px; color: var(--muted-2); font-weight: 850; letter-spacing: .08em; text-transform: uppercase; margin-bottom: 6px; }
+.hero-title { font-size: clamp(22px, 3vw, 34px); line-height: 1.05; letter-spacing: -.035em; font-weight: 900; margin-bottom: .55rem; }
+.hero-copy { color: var(--muted); font-size: 13px; line-height: 1.55; }
+.hero-balance { margin-top: .9rem; height: 14px; border-radius: 999px; background: var(--surface-muted); overflow: hidden; position: relative; }
+.hero-balance-c { height: 100%; background: var(--blue); position: absolute; left: 0; top: 0; }
+.hero-balance-d { height: 100%; background: var(--orange); position: absolute; right: 0; top: 0; }
+.hero-balance-mid { position: absolute; left: 50%; top: -3px; width: 3px; height: 20px; background: rgba(31,37,44,.46); transform: translateX(-50%); }
+.hero-stats { display: grid; gap: 8px; margin-top: .95rem; }
+.hero-stat { display: flex; justify-content: space-between; gap: 12px; align-items: center; background: rgba(255,250,243,.65); border: 1px solid rgba(96,73,52,.12); border-radius: 13px; padding: 8px 10px; font-size: 13px; }
+.hero-stat strong { white-space: nowrap; }
+.result-section-sub { color: var(--muted); font-size: 13px; line-height: 1.55; margin: -.35rem 0 .85rem; max-width: 790px; }
+.evidence-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+.evidence-card {
+  background: rgba(255,255,255,.46);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-soft);
+  padding: 1rem;
+}
+.evidence-top { display: flex; justify-content: space-between; gap: 10px; align-items: flex-start; margin-bottom: .7rem; }
+.evidence-theme { font-size: 12px; font-weight: 850; color: var(--muted-2); text-transform: uppercase; letter-spacing: .06em; }
+.lean-pill { border-radius: 999px; padding: 4px 8px; font-size: 11px; font-weight: 850; background: var(--surface-muted); color: var(--muted); white-space: nowrap; }
+.lean-pill.c { color: var(--blue-strong); background: rgba(47,128,216,.10); }
+.lean-pill.d { color: var(--orange-strong); background: rgba(216,100,59,.10); }
+.evidence-reason { font-size: 13px; color: var(--text); line-height: 1.5; margin-bottom: .65rem; font-weight: 680; }
+.evidence-question { font-size: 13px; line-height: 1.55; color: var(--text); background: rgba(255,255,255,.46); border: 1px solid rgba(96,73,52,.12); border-radius: 12px; padding: .72rem .8rem; margin-bottom: .55rem; }
+.evidence-question span, .evidence-quote span { display: block; font-size: 10px; font-weight: 900; text-transform: uppercase; letter-spacing: .08em; color: var(--muted-2); margin-bottom: 4px; }
+.evidence-quote { font-size: 13px; line-height: 1.55; color: var(--muted); background: rgba(255,250,243,.68); border-left: 3px solid var(--line-strong); border-radius: 10px; padding: .75rem .8rem; }
+.simulation-note { margin-top: .8rem; padding: .72rem .85rem; border-radius: 14px; background: rgba(186,117,23,.12); border: 1px solid rgba(186,117,23,.22); color: #8a5600; font-size: 12px; line-height: 1.5; font-weight: 700; }
+.toast { position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%) translateY(18px); opacity: 0; pointer-events: none; background: #1f2428; color: #fffaf3; border-radius: 999px; padding: 10px 14px; font-size: 13px; font-weight: 760; box-shadow: 0 18px 38px rgba(31,36,40,.22); transition: opacity .18s ease, transform .18s ease; z-index: 50; }
+.toast.active { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+/* Homepage V5: editorial, less card-like */
+.intro-stage {
+  display: grid;
+  grid-template-columns: minmax(0, 1.08fr) minmax(260px, .62fr);
+  gap: clamp(22px, 5vw, 58px);
+  align-items: center;
+  min-height: min(680px, calc(100vh - 150px));
+  padding: clamp(8px, 2vw, 18px) 0 18px;
+}
+.intro-main { position: relative; }
+.intro-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: #7a6048;
+  font-size: 12px;
+  font-weight: 850;
+  letter-spacing: .11em;
+  text-transform: uppercase;
+  margin-bottom: 1rem;
+}
+.intro-eyebrow::before {
+  content: "";
+  width: 34px;
+  height: 1px;
+  background: currentColor;
+  opacity: .7;
+}
+.intro-title.v5-title {
+  max-width: 880px;
+  font-size: clamp(42px, 7vw, 78px);
+  line-height: .93;
+  margin-bottom: 1.1rem;
+}
+.intro-deck {
+  font-size: clamp(17px, 2.2vw, 22px);
+  line-height: 1.48;
+  color: #4f5a63;
+  max-width: 770px;
+  margin-bottom: 1.45rem;
+}
+.intro-deck strong { color: var(--text); font-weight: 850; }
+.intro-trust {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+  margin: 1.1rem 0 1.6rem;
+}
+.trust-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border-radius: 999px;
+  padding: 8px 11px;
+  color: #5f4f42;
+  background: rgba(255,255,255,.42);
+  border: 1px solid rgba(96,73,52,.13);
+  font-size: 12.5px;
+  font-weight: 750;
+}
+.trust-chip::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 99px;
+  background: linear-gradient(135deg, var(--blue), var(--orange));
+}
+.intro-visual {
+  position: relative;
+  min-height: 420px;
+  border-radius: 36px;
+  display: grid;
+  place-items: center;
+  isolation: isolate;
+}
+.intro-visual::before {
+  content: "";
+  position: absolute;
+  inset: 12px;
+  border-radius: 34px;
+  background:
+    radial-gradient(circle at 35% 30%, rgba(47,128,216,.18), transparent 28%),
+    radial-gradient(circle at 65% 66%, rgba(216,100,59,.18), transparent 30%),
+    linear-gradient(145deg, rgba(255,255,255,.46), rgba(255,255,255,.16));
+  border: 1px solid rgba(96,73,52,.13);
+  transform: rotate(-2deg);
+  z-index: -2;
+}
+.intro-visual::after {
+  content: "";
+  position: absolute;
+  width: min(320px, 78%);
+  aspect-ratio: 1;
+  border-radius: 999px;
+  border: 1px solid rgba(31,37,44,.16);
+  box-shadow:
+    0 0 0 36px rgba(255,255,255,.20),
+    0 0 0 72px rgba(255,255,255,.10);
+  z-index: -1;
+}
+.compass-word {
+  text-align: center;
+  font-size: clamp(56px, 8vw, 96px);
+  line-height: .85;
+  font-weight: 920;
+  letter-spacing: -.08em;
+}
+.compass-word span { display: block; }
+.compass-word .small {
+  font-size: 13px;
+  letter-spacing: .15em;
+  text-transform: uppercase;
+  color: var(--muted-2);
+  margin-top: 16px;
+  font-weight: 850;
+}
+.compass-axis {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: min(340px, 82%);
+  height: 3px;
+  border-radius: 99px;
+  background: linear-gradient(90deg, var(--blue), rgba(31,37,44,.22), var(--orange));
+  transform: translate(-50%, -50%) rotate(-18deg);
+  opacity: .58;
+}
+.method-rail {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: clamp(12px, 2.5vw, 28px);
+  margin: 1.2rem 0 1.4rem;
+  border-top: 1px solid rgba(96,73,52,.17);
+  border-bottom: 1px solid rgba(96,73,52,.17);
+}
+.method-step {
+  position: relative;
+  padding: 18px 0 18px;
+}
+.method-step:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  right: -14px;
+  top: 18px;
+  bottom: 18px;
+  width: 1px;
+  background: rgba(96,73,52,.14);
+}
+.method-step span {
+  display: block;
+  font-size: 12px;
+  color: var(--muted-2);
+  font-weight: 900;
+  letter-spacing: .12em;
+  margin-bottom: 8px;
+}
+.method-step strong {
+  display: block;
+  font-size: 15px;
+  line-height: 1.25;
+  margin-bottom: 6px;
+}
+.method-step p {
+  font-size: 13px;
+  color: var(--muted);
+  line-height: 1.5;
+}
+.privacy-strip {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  background: rgba(255,255,255,.38);
+  border: 1px solid rgba(96,73,52,.14);
+  border-radius: 18px;
+  padding: 13px 14px;
+  color: var(--muted);
+  line-height: 1.55;
+  font-size: 13px;
+  max-width: 850px;
+  margin: 0 0 1.35rem;
+}
+.privacy-strip strong { color: var(--text); }
+.privacy-mark {
+  flex: 0 0 auto;
+  width: 26px;
+  height: 26px;
+  display: grid;
+  place-items: center;
+  border-radius: 999px;
+  background: #1f2428;
+  color: #fffaf3;
+  font-size: 13px;
+  font-weight: 900;
+}
+.homepage-disclaimer {
+  max-width: 840px;
+  color: var(--muted-2);
+  font-size: 12.5px;
+  line-height: 1.55;
+  margin-top: .95rem;
+}
+.homepage-disclaimer strong { color: var(--text); }
+@media (max-width: 900px) {
+  .intro-stage { grid-template-columns: 1fr; min-height: auto; }
+  .intro-visual { min-height: 260px; order: -1; }
+  .method-rail { grid-template-columns: 1fr; }
+  .method-step:not(:last-child)::after { display: none; }
+  .method-step { border-bottom: 1px solid rgba(96,73,52,.12); }
+  .method-step:last-child { border-bottom: none; }
+}
+
+@media (max-width: 820px) {
+  .result-hero, .evidence-grid { grid-template-columns: 1fr; }
+  .hero-stats { grid-template-columns: 1fr; }
+}
+@media print {
+  body { background: #fff; padding: 0; }
+  .app-shell { box-shadow: none; border: none; min-height: auto; }
+  .results-actions, .nav-row, .intro-actions { display: none !important; }
+}
+
+
+@media (max-width: 820px) {
+  body { padding: 10px; }
+  .app-shell { border-radius: 22px; padding: 18px; min-height: calc(100vh - 20px); }
+  .intro-layers, .ponder-grid, .indicators-grid { grid-template-columns: 1fr; }
+  .affin-row { grid-template-columns: 1fr; gap: 6px; }
+  .nav-row {
+    position: sticky;
+    bottom: 0;
+    z-index: 5;
+    background: rgba(255,250,243,.92);
+    padding: 10px 0 0;
+    backdrop-filter: blur(12px);
+    align-items: stretch;
+  }
+  .nav-row, .nav-row .nav-left, .nav-row .nav-right { width: 100%; }
+  .nav-row { flex-direction: column; }
+  .nav-row .nav-left, .nav-row .nav-right { display: grid; grid-template-columns: 1fr; }
+  .nav-row .nav-right { grid-template-columns: 1fr; }
+  .btn-primary, .btn-sec, .btn-ghost { width: 100%; }
+  .intro-actions, .results-actions { display: grid; grid-template-columns: 1fr; }
+  .opt-btn { padding-right: 2.8rem; }
+}
+</style>
+</head>
+<body>
+<main class="app-shell">
+  <div id="screen-intro" class="screen active">
+    <section class="intro-stage" aria-labelledby="intro-title">
+      <div class="intro-main">
+        <p class="intro-eyebrow">Instrumento exploratorio y privado</p>
+        <h1 class="intro-title v5-title" id="intro-title">Brújula de decisión Colombia 2026</h1>
+        <p class="intro-deck">Un quiz para mirar <strong>qué temas te pesan más</strong>, hacia dónde se mueven tus respuestas y qué dudas aparecen en el camino. No reemplaza tu criterio político: te da una lectura para discutirlo mejor.</p>
+        <div class="intro-trust" aria-label="Características principales">
+          <span class="trust-chip">32 preguntas</span>
+          <span class="trust-chip">Opciones mezcladas</span>
+          <span class="trust-chip">Prioridades al final</span>
+          <span class="trust-chip">Resultado inmediato</span>
+          <span class="trust-chip">Modo simulación</span>
+        </div>
+        <div class="intro-actions">
+          <button class="btn-primary" onclick="startQuiz()">Comenzar el quiz →</button>
+          <button class="btn-ghost" onclick="simulateResponses()">Probar con respuestas simuladas</button>
+        </div>
+        <p class="homepage-disclaimer"><strong>Importante:</strong> esto no es una encuesta científica, una predicción de voto ni una recomendación electoral. Es una herramienta de reflexión basada en escenarios comparables. Léela como una ayuda para ordenar criterios, no como una verdad sobre tu identidad política.</p>
+      </div>
+      <aside class="intro-visual" aria-hidden="true">
+        <div class="compass-axis"></div>
+        <div class="compass-word"><span>32</span><span class="small">preguntas para orientar tu decisión</span></div>
+      </aside>
+    </section>
+
+    <section class="method-rail" aria-label="Cómo funciona">
+      <div class="method-step">
+        <span>01</span>
+        <strong>Respondes sobre temas concretos</strong>
+        <p>El quiz evita preguntarte directamente por simpatía partidista y te propone dilemas sobre pobreza, seguridad, salud, economía, campo, instituciones, valores y ambiente.</p>
+      </div>
+      <div class="method-step">
+        <span>02</span>
+        <strong>Luego dices qué te importa más</strong>
+        <p>Las prioridades se asignan al final para reducir el riesgo de que orienten todas tus respuestas desde el comienzo.</p>
+      </div>
+      <div class="method-step">
+        <span>03</span>
+        <strong>Recibes una lectura explicada</strong>
+        <p>El resultado muestra cercanías por tema y ejemplos de tus propias respuestas para que puedas ver de dónde sale la lectura final.</p>
+      </div>
+    </section>
+
+    <div class="privacy-strip">
+      <span class="privacy-mark">✓</span>
+      <p><strong>Privacidad:</strong> tus respuestas se calculan en tu navegador. Este archivo no envía ni guarda respuestas. Si publicas la página en una plataforma externa, esa plataforma podría tener registros técnicos básicos de visita, como cualquier sitio web.</p>
+    </div>
+  </div>
+
+  <div id="screen-quiz" class="screen">
+    <div class="progress-bar-wrap"><div class="progress-bar-fill" id="progress-fill" style="width:0%"></div></div>
+    <article class="question-card">
+      <p class="dim-label" id="dim-label"></p>
+      <p class="dim-title" id="dim-title"></p>
+      <h2 class="aspect-title" id="aspect-q"></h2>
+      <p class="aspect-counter" id="aspect-counter"></p>
+      <div class="options-list" id="options-list"></div>
+    </article>
+    <div class="nav-row">
+      <div class="nav-left">
+        <button class="btn-sec" id="btn-back" onclick="goBack()">← Anterior</button>
+      </div>
+      <div class="nav-right">
+        <button class="btn-primary" id="btn-next" onclick="goNext()">Siguiente →</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="screen-ponder" class="screen">
+    <p class="section-label">Paso 2 de 2: prioridades</p>
+    <p class="intro-sub">Ahora reparte 10 puntos entre los temas según lo mucho que pesaron para ti. Lo hacemos al final para que tus prioridades no orienten demasiado tus respuestas desde el comienzo.</p>
+    <p class="points-left">Puntos restantes: <span class="points-val" id="pts-left">10</span></p>
+    <div class="ponder-grid" id="ponder-grid"></div>
+    <div class="intro-actions">
+      <button class="btn-primary" id="btn-finish-ponder" onclick="finishPonderAndShow()">Ver resultados →</button>
+    </div>
+  </div>
+
+  <div id="screen-results" class="screen">
+    <p class="kicker">Resultados</p>
+    <h1 class="results-header">Tu brújula</h1>
+    <p class="results-sub" id="results-intro"></p>
+
+    <div class="result-hero" id="result-hero"></div>
+
+    <div class="result-section">
+      <p class="result-section-title">1. Tu cercanía por tema</p>
+      <div class="affin-legend"><span style="color:#185FA5">← Cepeda</span><span style="color:#993C1D">De la Espriella →</span></div>
+      <div class="affin-grid" id="affin-grid"></div>
+    </div>
+
+    <div class="result-section">
+      <p class="result-section-title">2. Lo que más pesa para ti</p>
+      <div id="weighted-results"></div>
+    </div>
+
+    <div class="result-section">
+      <p class="result-section-title">3. Tu forma de decidir</p>
+      <div class="indicators-grid" id="indicators-grid"></div>
+    </div>
+
+    <div class="result-section">
+      <p class="result-section-title">4. Respuestas que ayudan a entender tu resultado</p>
+      <p class="result-section-sub">No son pruebas psicológicas. Son ejemplos concretos de tus propias respuestas para que veas de dónde sale la lectura final.</p>
+      <div class="evidence-grid" id="evidence-grid"></div>
+    </div>
+
+    <div class="result-section">
+      <p class="result-section-title">Tu lectura final</p>
+      <div id="profile-card"></div>
+    </div>
+
+    <div class="results-actions">
+      <button class="btn-sec" onclick="restartQuiz()">Reiniciar</button>
+      <button class="btn-ghost" onclick="copySummary()">Copiar resumen</button>
+      <button class="btn-ghost" onclick="window.print()">Guardar o imprimir</button>
+    </div>
+  </div>
+<div class="toast" id="toast"></div>
+</main>
+<script>
+const DIMS = [
+  {
+    "id": "pobreza",
+    "name": "Origen de la pobreza",
+    "aspects": [
+      {
+        "q": "¿Qué explica que la pobreza siga siendo tan difícil de reducir en Colombia?",
+        "opts": [
+          {
+            "text": "Hay barreras estructurales de acceso a educación, tierra y capital que se reproducen de generación en generación.",
+            "score": {
+              "c": 2,
+              "d": 0,
+              "complexity": 1,
+              "cost": 0
+            }
+          },
+          {
+            "text": "El Estado desincentiva el esfuerzo con subsidios y la corrupción drena los recursos que podrían crear oportunidades.",
+            "score": {
+              "c": 0,
+              "d": 2,
+              "complexity": 1,
+              "cost": 0
+            }
+          },
+          {
+            "text": "Muchas personas en pobreza enfrentan reglas de juego tan desiguales que el esfuerzo individual no alcanza para cambiar su trayectoria.",
+            "score": {
+              "c": 1,
+              "d": 0,
+              "complexity": 0,
+              "cost": 0
+            }
+          },
+          {
+            "text": "La movilidad social depende mucho de la iniciativa personal; el sistema tiene fallas, pero la cultura del esfuerzo también pesa.",
+            "score": {
+              "c": 0,
+              "d": 1,
+              "complexity": 0,
+              "cost": 0
+            }
+          },
+          {
+            "text": null,
+            "score": {
+              "c": 0,
+              "d": 0,
+              "complexity": 1,
+              "cost": 0
+            }
+          }
+        ]
+      },
+      {
+        "q": "¿Qué situación te preocupa más en este tema?",
+        "opts": [
+          {
+            "text": "Que una persona trabaje 12 horas al día y aun así no pueda pagar educación o salud para su familia.",
+            "score": {
+              "c": 2,
+              "d": 0,
+              "complexity": 1,
+              "cost": 0
+            }
+          },
+          {
+            "text": "Que recursos públicos financien a personas que podrían trabajar y no lo hacen, mientras otros contribuyen honestamente.",
+            "score": {
+              "c": 0,
+              "d": 2,
+              "complexity": 1,
+              "cost": 0
+            }
+          },
+          {
+            "text": "Que existan lujos extremos al lado de necesidades básicas insatisfechas me parece una señal moralmente inaceptable del modelo.",
+            "score": {
+              "c": 1,
+              "d": 0,
+              "complexity": 0,
+              "cost": 0
+            }
+          },
+          {
+            "text": "Que cuestionar subsidios mal diseñados se lea automáticamente como falta de empatía; eso impide discutir su eficacia real.",
+            "score": {
+              "c": 0,
+              "d": 1,
+              "complexity": 0,
+              "cost": 0
+            }
+          },
+          {
+            "text": null,
+            "score": {
+              "c": 0,
+              "d": 0,
+              "complexity": 1,
+              "cost": 0
+            }
+          }
+        ]
+      },
+      {
+        "q": "¿Qué tipo de política ayudaría más a reducir la pobreza de forma sostenible?",
+        "opts": [
+          {
+            "text": "Garantizar derechos básicos universales: salud, educación, vivienda: como piso mínimo independiente del ciclo económico.",
+            "score": {
+              "c": 2,
+              "d": 0,
+              "complexity": 1,
+              "cost": 0
+            }
+          },
+          {
+            "text": "Reducir barreras para crear empresas y empleo formal: la mejor política social es un trabajo bien remunerado.",
+            "score": {
+              "c": 0,
+              "d": 2,
+              "complexity": 1,
+              "cost": 0
+            }
+          },
+          {
+            "text": "Redistribuir más directamente desde quienes concentran más recursos, con reglas claras y capacidad real de ejecución.",
+            "score": {
+              "c": 1,
+              "d": 0,
+              "complexity": 0,
+              "cost": 0
+            }
+          },
+          {
+            "text": "Reducir mucho la intervención estatal para que inversión, competencia y empleo formal hagan más que los programas sociales.",
+            "score": {
+              "c": 0,
+              "d": 1,
+              "complexity": 0,
+              "cost": 0
+            }
+          },
+          {
+            "text": null,
+            "score": {
+              "c": 0,
+              "d": 0,
+              "complexity": 1,
+              "cost": 0
+            }
+          }
+        ]
+      },
+      {
+        "q": "¿Qué consecuencia difícil de tu postura aceptarías?",
+        "opts": [
+          {
+            "text": "Que un sistema de garantías universales pueda generar dependencia en algunos, si protege a los más vulnerables.",
+            "score": {
+              "c": 2,
+              "d": 0,
+              "complexity": 1,
+              "cost": 1
+            }
+          },
+          {
+            "text": "Que una economía de mercado deje a algunos sin red de protección, si crea más riqueza para la mayoría.",
+            "score": {
+              "c": 0,
+              "d": 2,
+              "complexity": 1,
+              "cost": 1
+            }
+          },
+          {
+            "text": "Aceptaría un mayor esfuerzo fiscal si reduce desigualdad, aunque eso obligue a vigilar muy de cerca deuda y sostenibilidad.",
+            "score": {
+              "c": 1,
+              "d": 0,
+              "complexity": 0,
+              "cost": 0
+            }
+          },
+          {
+            "text": "Aceptaría que una parte mayor de la protección social pase por seguros, fondos o prestadores privados, si eso reduce cargas estatales y estimula empleo formal.",
+            "score": {
+              "c": 0,
+              "d": 1,
+              "complexity": 0,
+              "cost": 0
+            }
+          },
+          {
+            "text": null,
+            "score": {
+              "c": 0,
+              "d": 0,
+              "complexity": 1,
+              "cost": 0
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "seguridad",
+    "name": "Seguridad y conflicto",
+    "aspects": [
+      {
+        "q": "¿Qué factor pesa más para explicar que los grupos armados sigan operando en varias regiones?",
+        "opts": [
+          {
+            "text": "Porque en muchos territorios faltan Estado, justicia, vías, servicios y oportunidades: sin esa presencia cotidiana, los grupos se vuelven a instalar.",
+            "score": {
+              "c": 2,
+              "d": 0,
+              "complexity": 1,
+              "cost": 0
+            }
+          },
+          {
+            "text": "Porque la fuerza pública y la justicia no logran imponer consecuencias suficientemente previsibles: si delinquir sale barato, los grupos se mantienen.",
+            "score": {
+              "c": 0,
+              "d": 2,
+              "complexity": 1,
+              "cost": 0
+            }
+          },
+          {
+            "text": "Porque varios acuerdos y promesas de transformación territorial avanzaron demasiado lento, dejando intactas condiciones que alimentan nuevas violencias.",
+            "score": {
+              "c": 1,
+              "d": 0,
+              "complexity": 0,
+              "cost": 0
+            }
+          },
+          {
+            "text": "Porque algunas negociaciones han dado margen de reorganización a grupos armados: sin presión real y límites claros, dialogar puede salir caro.",
+            "score": {
+              "c": 0,
+              "d": 1,
+              "complexity": 0,
+              "cost": 0
+            }
+          },
+          {
+            "text": null,
+            "score": {
+              "c": 0,
+              "d": 0,
+              "complexity": 1,
+              "cost": 0
+            }
+          }
+        ]
+      },
+      {
+        "q": "Cuando alguien deja un grupo armado y reconoce delitos graves, ¿qué debería priorizar el Estado?",
+        "opts": [
+          {
+            "text": "Verdad, reparación y no repetición, incluso si eso implica beneficios judiciales condicionados.",
+            "score": {
+              "c": 2,
+              "d": 0,
+              "complexity": 1,
+              "cost": 0
+            }
+          },
+          {
+            "text": "Sanciones proporcionales y límites claros: ningún acuerdo debería hacer sentir que los delitos graves quedan casi sin castigo.",
+            "score": {
+              "c": 0,
+              "d": 2,
+              "complexity": 1,
+              "cost": 0
+            }
+          },
+          {
+            "text": "Reintegración vigilada y oportunidades reales para que no vuelva a la violencia, sin negar el daño causado.",
+            "score": {
+              "c": 1,
+              "d": 0,
+              "complexity": 0,
+              "cost": 0
+            }
+          },
+          {
+            "text": "Firmeza institucional: la reintegración solo debería aceptarse si hay consecuencias verificables y control estricto.",
+            "score": {
+              "c": 0,
+              "d": 1,
+              "complexity": 0,
+              "cost": 0
+            }
+          },
+          {
+            "text": null,
+            "score": {
+              "c": 0,
+              "d": 0,
+              "complexity": 1,
+              "cost": 0
+            }
+          }
+        ]
+      },
+      {
+        "q": "¿Qué estrategia te parece más adecuada para reducir la violencia organizada?",
+        "opts": [
+          {
+            "text": "Diálogos diferenciados con enfoque territorial: atacar causas estructurales mientras se negocia cese de hostilidades.",
+            "score": {
+              "c": 2,
+              "d": 0,
+              "complexity": 1,
+              "cost": 0
+            }
+          },
+          {
+            "text": "Presión militar sostenida con inteligencia focalizada, sin negociar con quienes siguen delinquiendo activamente.",
+            "score": {
+              "c": 0,
+              "d": 2,
+              "complexity": 1,
+              "cost": 0
+            }
+          },
+          {
+            "text": "Regular algunos mercados ilegales para quitarles rentabilidad a las economías criminales y reducir violencia asociada.",
+            "score": {
+              "c": 1,
+              "d": 0,
+              "complexity": 0,
+              "cost": 0
+            }
+          },
+          {
+            "text": "Una respuesta penal mucho más estricta, con captura efectiva, penas altas y señales claras de costo para delinquir.",
+            "score": {
+              "c": 0,
+              "d": 1,
+              "complexity": 0,
+              "cost": 0
+            }
+          },
+          {
+            "text": null,
+            "score": {
+              "c": 0,
+              "d": 0,
+              "complexity": 1,
+              "cost": 0
+            }
+          }
+        ]
+      },
+      {
+        "q": "¿Qué consecuencia difícil de tu postura aceptarías?",
+        "opts": [
+          {
+            "text": "Que un proceso de paz implique ver a personas responsables de masacres con beneficios judiciales y en política.",
+            "score": {
+              "c": 2,
+              "d": 0,
+              "complexity": 1,
+              "cost": 1
+            }
+          },
+          {
+            "text": "Que una estrategia sin negociación implique años adicionales de conflicto y víctimas civiles en zonas remotas.",
+            "score": {
+              "c": 0,
+              "d": 2,
+              "complexity": 1,
+              "cost": 1
+            }
+          },
+          {
+            "text": "Aceptaría concesiones difíciles si aumentan de forma realista la probabilidad de terminar el conflicto pronto.",
+            "score": {
+              "c": 1,
+              "d": 0,
+              "complexity": 0,
+              "cost": 0
+            }
+          },
+          {
+            "text": "Aceptaría costos altos de una estrategia de fuerza si eso recupera control territorial y reduce la capacidad de los grupos armados.",
+            "score": {
+              "c": 0,
+              "d": 1,
+              "complexity": 0,
+              "cost": 0
+            }
+          },
+          {
+            "text": null,
+            "score": {
+              "c": 0,
+              "d": 0,
+              "complexity": 1,
+              "cost": 0
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "economia",
+    "name": "Modelo económico",
+    "aspects": [
+      {
+        "q": "¿Qué explica mejor las dificultades económicas y la alta informalidad en Colombia?",
+        "opts": [
+          {
+            "text": "La riqueza está demasiado concentrada y el mercado no distribuye por sí solo: sin intervención, la desigualdad se reproduce.",
+            "score": {
+              "c": 2,
+              "d": 0,
+              "complexity": 1,
+              "cost": 0
+            }
+          },
+          {
+            "text": "El exceso de regulación e impuestos desincentiva la inversión y empuja a las empresas hacia la informalidad.",
+            "score": {
+              "c": 0,
+              "d": 2,
+              "complexity": 1,
+              "cost": 0
+            }
+          },
+          {
+            "text": "El poder de multinacionales, banca y grandes grupos económicos limita demasiado la distribución de la riqueza en Colombia.",
+            "score": {
+              "c": 1,
+              "d": 0,
+              "complexity": 0,
+              "cost": 0
+            }
+          },
+          {
+            "text": "La incertidumbre política afecta la confianza; sin reglas cambiantes, inversión y empleo tendrían más espacio para crecer.",
+            "score": {
+              "c": 0,
+              "d": 1,
+              "complexity": 0,
+              "cost": 0
+            }
+          },
+          {
+            "text": null,
+            "score": {
+              "c": 0,
+              "d": 0,
+              "complexity": 1,
+              "cost": 0
+            }
+          }
+        ]
+      },
+      {
+        "q": "¿Qué situación económica te preocupa más?",
+        "opts": [
+          {
+            "text": "Que empresas con utilidades millonarias paguen menos impuestos efectivos que un trabajador asalariado de clase media.",
+            "score": {
+              "c": 2,
+              "d": 0,
+              "complexity": 1,
+              "cost": 0
+            }
+          },
+          {
+            "text": "Que el Estado tome decisiones que destruyen empresas y empleos construidos con esfuerzo real durante años.",
+            "score": {
+              "c": 0,
+              "d": 2,
+              "complexity": 1,
+              "cost": 0
+            }
+          },
+          {
+            "text": "Que existan fortunas personales de miles de millones: ninguna riqueza de esa escala es moralmente justificable.",
+            "score": {
+              "c": 1,
+              "d": 0,
+              "complexity": 0,
+              "cost": 0
+            }
+          },
+          {
+            "text": "Que cualquier crítica a las políticas económicas actuales sea respondida con acusaciones en lugar de argumentos.",
+            "score": {
+              "c": 0,
+              "d": 1,
+              "complexity": 0,
+              "cost": 0
+            }
+          },
+          {
+            "text": null,
+            "score": {
+              "c": 0,
+              "d": 0,
+              "complexity": 1,
+              "cost": 0
+            }
+          }
+        ]
+      },
+      {
+        "q": "¿Qué tipo de política económica podría generar más bienestar a largo plazo?",
+        "opts": [
+          {
+            "text": "Inversión pública en infraestructura, educación y salud, financiada con una estructura tributaria progresiva.",
+            "score": {
+              "c": 2,
+              "d": 0,
+              "complexity": 1,
+              "cost": 0
+            }
+          },
+          {
+            "text": "Reducción de cargas corporativas, desregulación selectiva y apertura comercial para atraer inversión privada.",
+            "score": {
+              "c": 0,
+              "d": 2,
+              "complexity": 1,
+              "cost": 0
+            }
+          },
+          {
+            "text": "Dar más control público sobre sectores estratégicos para orientar mejor sus beneficios hacia objetivos sociales.",
+            "score": {
+              "c": 1,
+              "d": 0,
+              "complexity": 0,
+              "cost": 0
+            }
+          },
+          {
+            "text": "Flexibilizar parte de la regulación laboral para facilitar contratación formal, sin perder de vista condiciones mínimas.",
+            "score": {
+              "c": 0,
+              "d": 1,
+              "complexity": 0,
+              "cost": 0
+            }
+          },
+          {
+            "text": null,
+            "score": {
+              "c": 0,
+              "d": 0,
+              "complexity": 1,
+              "cost": 0
+            }
+          }
+        ]
+      },
+      {
+        "q": "¿Qué consecuencia difícil de tu postura aceptarías?",
+        "opts": [
+          {
+            "text": "Que mayor carga tributaria y regulación puedan reducir inversión privada y crecimiento en el corto plazo.",
+            "score": {
+              "c": 2,
+              "d": 0,
+              "complexity": 1,
+              "cost": 1
+            }
+          },
+          {
+            "text": "Que la desregulación y los incentivos corporativos puedan profundizar la desigualdad antes de que el crecimiento llegue a todos.",
+            "score": {
+              "c": 0,
+              "d": 2,
+              "complexity": 1,
+              "cost": 1
+            }
+          },
+          {
+            "text": "Aceptaría más deuda pública si financia transformaciones prioritarias, aunque eso exige justificar muy bien el costo futuro.",
+            "score": {
+              "c": 1,
+              "d": 0,
+              "complexity": 0,
+              "cost": 0
+            }
+          },
+          {
+            "text": "Aceptaría revisar algunas protecciones laborales si hoy están impidiendo empleo formal, cuidando que no se vuelva precarización.",
+            "score": {
+              "c": 0,
+              "d": 1,
+              "complexity": 0,
+              "cost": 0
+            }
+          },
+          {
+            "text": null,
+            "score": {
+              "c": 0,
+              "d": 0,
+              "complexity": 1,
+              "cost": 0
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "tierra",
+    "name": "Tierra y campo",
+    "aspects": [
+      {
+        "q": "¿Qué explica mejor las dificultades del campo colombiano?",
+        "opts": [
+          {
+            "text": "Por el despojo histórico de tierras que concentró la propiedad en pocas manos y dejó a millones sin activos productivos.",
+            "score": {
+              "c": 2,
+              "d": 0,
+              "complexity": 1,
+              "cost": 0
+            }
+          },
+          {
+            "text": "Por falta de seguridad jurídica, infraestructura y acceso a crédito que impiden que el campo sea competitivo.",
+            "score": {
+              "c": 0,
+              "d": 2,
+              "complexity": 1,
+              "cost": 0
+            }
+          },
+          {
+            "text": "Porque en muchos territorios se cruzan concentración de tierra, poder armado y captura institucional.",
+            "score": {
+              "c": 1,
+              "d": 0,
+              "complexity": 0,
+              "cost": 0
+            }
+          },
+          {
+            "text": "Porque las reformas agrarias mal hechas pueden dañar productividad; el campo necesita inversión, seguridad jurídica e infraestructura.",
+            "score": {
+              "c": 0,
+              "d": 1,
+              "complexity": 0,
+              "cost": 0
+            }
+          },
+          {
+            "text": null,
+            "score": {
+              "c": 0,
+              "d": 0,
+              "complexity": 1,
+              "cost": 0
+            }
+          }
+        ]
+      },
+      {
+        "q": "¿Qué principio pesa más para ti cuando se habla de tierra?",
+        "opts": [
+          {
+            "text": "El derecho histórico del campesinado a tener tierra para vivir y producir, que fue violentamente arrebatado.",
+            "score": {
+              "c": 2,
+              "d": 0,
+              "complexity": 1,
+              "cost": 0
+            }
+          },
+          {
+            "text": "El derecho de quien adquirió legalmente sus tierras e invirtió en ellas a mantenerlas sin amenaza de expropiación.",
+            "score": {
+              "c": 0,
+              "d": 2,
+              "complexity": 1,
+              "cost": 0
+            }
+          },
+          {
+            "text": "La tierra cumple una función social tan fuerte que la gran concentración privada debería tener límites más exigentes.",
+            "score": {
+              "c": 1,
+              "d": 0,
+              "complexity": 0,
+              "cost": 0
+            }
+          },
+          {
+            "text": "Quien adquirió y trabaja legalmente una tierra necesita seguridad sobre su propiedad para invertir y producir.",
+            "score": {
+              "c": 0,
+              "d": 1,
+              "complexity": 0,
+              "cost": 0
+            }
+          },
+          {
+            "text": null,
+            "score": {
+              "c": 0,
+              "d": 0,
+              "complexity": 1,
+              "cost": 0
+            }
+          }
+        ]
+      },
+      {
+        "q": "¿Qué tipo de política agraria priorizarías?",
+        "opts": [
+          {
+            "text": "Redistribución de tierras improductivas con acompañamiento técnico y compra estatal de producción campesina.",
+            "score": {
+              "c": 2,
+              "d": 0,
+              "complexity": 1,
+              "cost": 0
+            }
+          },
+          {
+            "text": "Formalización masiva de títulos, crédito rural accesible y tecnología agrícola para hacer el campo más productivo.",
+            "score": {
+              "c": 0,
+              "d": 2,
+              "complexity": 1,
+              "cost": 0
+            }
+          },
+          {
+            "text": "Redistribuir grandes extensiones improductivas con más decisión; sin tocar la concentración, el resto puede quedarse corto.",
+            "score": {
+              "c": 1,
+              "d": 0,
+              "complexity": 0,
+              "cost": 0
+            }
+          },
+          {
+            "text": "Evitar cambios fuertes en la propiedad rural, porque la confianza para invertir en el agro depende de reglas estables.",
+            "score": {
+              "c": 0,
+              "d": 1,
+              "complexity": 0,
+              "cost": 0
+            }
+          },
+          {
+            "text": null,
+            "score": {
+              "c": 0,
+              "d": 0,
+              "complexity": 1,
+              "cost": 0
+            }
+          }
+        ]
+      },
+      {
+        "q": "¿Qué consecuencia difícil de tu postura aceptarías?",
+        "opts": [
+          {
+            "text": "Que una reforma agraria genere conflictos jurídicos e incertidumbre inversionista, si redistribuye mejor los activos rurales.",
+            "score": {
+              "c": 2,
+              "d": 0,
+              "complexity": 1,
+              "cost": 1
+            }
+          },
+          {
+            "text": "Que no reformar la estructura rural perpetúe las condiciones que alimentan el conflicto y la pobreza campesina.",
+            "score": {
+              "c": 0,
+              "d": 2,
+              "complexity": 1,
+              "cost": 1
+            }
+          },
+          {
+            "text": "Aceptaría conflictos jurídicos si una reforma rural reduce desigualdades históricas, siempre que haya debido proceso.",
+            "score": {
+              "c": 1,
+              "d": 0,
+              "complexity": 0,
+              "cost": 0
+            }
+          },
+          {
+            "text": "Priorizaría estabilidad jurídica, aun si eso hace más lenta la corrección de desigualdades rurales acumuladas.",
+            "score": {
+              "c": 0,
+              "d": 1,
+              "complexity": 0,
+              "cost": 0
+            }
+          },
+          {
+            "text": null,
+            "score": {
+              "c": 0,
+              "d": 0,
+              "complexity": 1,
+              "cost": 0
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "instituciones",
+    "name": "Instituciones y corrupción",
+    "aspects": [
+      {
+        "q": "¿Qué factor pesa más en los problemas de corrupción en Colombia?",
+        "opts": [
+          {
+            "text": "La captura del Estado por élites económicas que usan su influencia para torcer contratos y nombramientos.",
+            "score": {
+              "c": 2,
+              "d": 0,
+              "complexity": 1,
+              "cost": 0
+            }
+          },
+          {
+            "text": "La politización de cargos públicos que los convierte en botín electoral, eliminando los incentivos al mérito.",
+            "score": {
+              "c": 0,
+              "d": 2,
+              "complexity": 1,
+              "cost": 0
+            }
+          },
+          {
+            "text": "Me preocupa que grandes fortunas hayan crecido demasiado cerca de contratos, favores o influencia sobre lo público.",
+            "score": {
+              "c": 1,
+              "d": 0,
+              "complexity": 0,
+              "cost": 0
+            }
+          },
+          {
+            "text": "Cuanto más poder y recursos concentra el Estado, más oportunidades aparecen para clientelismo y corrupción.",
+            "score": {
+              "c": 0,
+              "d": 1,
+              "complexity": 0,
+              "cost": 0
+            }
+          },
+          {
+            "text": null,
+            "score": {
+              "c": 0,
+              "d": 0,
+              "complexity": 1,
+              "cost": 0
+            }
+          }
+        ]
+      },
+      {
+        "q": "¿Qué riesgo institucional te preocupa más?",
+        "opts": [
+          {
+            "text": "Que las instituciones sean capturadas por poderes económicos privados que operan sin control ciudadano.",
+            "score": {
+              "c": 2,
+              "d": 0,
+              "complexity": 1,
+              "cost": 0
+            }
+          },
+          {
+            "text": "Que un gobierno use las instituciones para perpetuarse en el poder y perseguir a sus adversarios políticos.",
+            "score": {
+              "c": 0,
+              "d": 2,
+              "complexity": 1,
+              "cost": 0
+            }
+          },
+          {
+            "text": "Que pocos grupos económicos concentren medios y puedan influir demasiado en lo que se vuelve visible o legítimo.",
+            "score": {
+              "c": 1,
+              "d": 0,
+              "complexity": 0,
+              "cost": 0
+            }
+          },
+          {
+            "text": "Que el populismo debilite las instituciones democráticas: hay ejemplos cercanos de a dónde lleva ese camino.",
+            "score": {
+              "c": 0,
+              "d": 1,
+              "complexity": 0,
+              "cost": 0
+            }
+          },
+          {
+            "text": null,
+            "score": {
+              "c": 0,
+              "d": 0,
+              "complexity": 1,
+              "cost": 0
+            }
+          }
+        ]
+      },
+      {
+        "q": "¿Qué tipo de reforma institucional priorizarías?",
+        "opts": [
+          {
+            "text": "Mecanismos de participación ciudadana vinculante y transparencia activa en contratación pública.",
+            "score": {
+              "c": 2,
+              "d": 0,
+              "complexity": 1,
+              "cost": 0
+            }
+          },
+          {
+            "text": "Renovación de cuadros directivos, meritocracia real y tecnología para blindar procesos de contratación.",
+            "score": {
+              "c": 0,
+              "d": 2,
+              "complexity": 1,
+              "cost": 0
+            }
+          },
+          {
+            "text": "La presión ciudadana sostenida debe tener un papel central, porque los canales institucionales por sí solos suelen cerrarse.",
+            "score": {
+              "c": 1,
+              "d": 0,
+              "complexity": 0,
+              "cost": 0
+            }
+          },
+          {
+            "text": "En un Estado bloqueado, puede hacer falta un liderazgo fuerte que ordene rápido y rompa redes clientelares.",
+            "score": {
+              "c": 0,
+              "d": 1,
+              "complexity": 0,
+              "cost": 0
+            }
+          },
+          {
+            "text": null,
+            "score": {
+              "c": 0,
+              "d": 0,
+              "complexity": 1,
+              "cost": 0
+            }
+          }
+        ]
+      },
+      {
+        "q": "¿Qué consecuencia difícil de tu postura aceptarías?",
+        "opts": [
+          {
+            "text": "Que fortalecer la participación ciudadana genere inestabilidad política y decisiones populares no siempre eficientes.",
+            "score": {
+              "c": 2,
+              "d": 0,
+              "complexity": 1,
+              "cost": 1
+            }
+          },
+          {
+            "text": "Que priorizar la eficiencia técnica e institucional aleje las decisiones de las necesidades reales de la mayoría.",
+            "score": {
+              "c": 0,
+              "d": 2,
+              "complexity": 1,
+              "cost": 1
+            }
+          },
+          {
+            "text": "Aceptaría cierta inestabilidad si abre cambios reales; mantener lo corrupto solo por estabilidad tampoco me convence.",
+            "score": {
+              "c": 1,
+              "d": 0,
+              "complexity": 0,
+              "cost": 0
+            }
+          },
+          {
+            "text": "Aceptaría decisiones más técnicas, aunque parezcan elitistas, si logran instituciones más competentes y menos capturadas.",
+            "score": {
+              "c": 0,
+              "d": 1,
+              "complexity": 0,
+              "cost": 0
+            }
+          },
+          {
+            "text": null,
+            "score": {
+              "c": 0,
+              "d": 0,
+              "complexity": 1,
+              "cost": 0
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "salud",
+    "name": "Salud y seguridad social",
+    "aspects": [
+      {
+        "q": "¿Qué explica mejor los problemas actuales del sistema de salud colombiano?",
+        "opts": [
+          {
+            "text": "Porque las EPS intermedian y extraen ganancias de los recursos de salud, generando incentivos para negar tratamientos.",
+            "score": {
+              "c": 2,
+              "d": 0,
+              "complexity": 1,
+              "cost": 0
+            }
+          },
+          {
+            "text": "Porque la incertidumbre generada por las reformas paralizó pagos y desestabilizó un sistema que, con problemas, funcionaba.",
+            "score": {
+              "c": 0,
+              "d": 2,
+              "complexity": 1,
+              "cost": 0
+            }
+          },
+          {
+            "text": "Porque los intereses económicos del sistema de salud influyen demasiado en las decisiones públicas y en sus prioridades.",
+            "score": {
+              "c": 1,
+              "d": 0,
+              "complexity": 0,
+              "cost": 0
+            }
+          },
+          {
+            "text": "Desconfío de un sistema de salud principalmente estatal; en la región hay ejemplos que muestran riesgos serios de gestión.",
+            "score": {
+              "c": 0,
+              "d": 1,
+              "complexity": 0,
+              "cost": 0
+            }
+          },
+          {
+            "text": null,
+            "score": {
+              "c": 0,
+              "d": 0,
+              "complexity": 1,
+              "cost": 0
+            }
+          }
+        ]
+      },
+      {
+        "q": "¿En qué confiarías más para cuidar tu salud?",
+        "opts": [
+          {
+            "text": "En un sistema solidario donde todos contribuyen según su capacidad y reciben según su necesidad.",
+            "score": {
+              "c": 2,
+              "d": 0,
+              "complexity": 1,
+              "cost": 0
+            }
+          },
+          {
+            "text": "En la posibilidad de elegir mi plan y aseguradora en un mercado que compite por calidad y precio.",
+            "score": {
+              "c": 0,
+              "d": 2,
+              "complexity": 1,
+              "cost": 0
+            }
+          },
+          {
+            "text": "Confío sobre todo en una gestión pública de la salud, porque el lucro puede chocar con el cuidado de los pacientes.",
+            "score": {
+              "c": 1,
+              "d": 0,
+              "complexity": 0,
+              "cost": 0
+            }
+          },
+          {
+            "text": "Confío más en la autonomía individual y los seguros privados; el Estado suele gestionar mal servicios complejos como salud.",
+            "score": {
+              "c": 0,
+              "d": 1,
+              "complexity": 0,
+              "cost": 0
+            }
+          },
+          {
+            "text": null,
+            "score": {
+              "c": 0,
+              "d": 0,
+              "complexity": 1,
+              "cost": 0
+            }
+          }
+        ]
+      },
+      {
+        "q": "¿Qué tipo de reforma del sistema de salud apoyarías?",
+        "opts": [
+          {
+            "text": "Eliminar la intermediación de las EPS y avanzar hacia un sistema público universal con red hospitalaria fortalecida.",
+            "score": {
+              "c": 2,
+              "d": 0,
+              "complexity": 1,
+              "cost": 0
+            }
+          },
+          {
+            "text": "Un plan de estabilización para pagar deudas acumuladas y corregir los errores de las reformas anteriores antes de transformar.",
+            "score": {
+              "c": 0,
+              "d": 2,
+              "complexity": 1,
+              "cost": 0
+            }
+          },
+          {
+            "text": "Pasar rápidamente a control público de la intermediación, porque el lucro en salud puede distorsionar las decisiones clínicas.",
+            "score": {
+              "c": 1,
+              "d": 0,
+              "complexity": 0,
+              "cost": 0
+            }
+          },
+          {
+            "text": "Ampliar mucho el rol de la competencia privada, con la idea de que mejores incentivos pueden mejorar precio y calidad.",
+            "score": {
+              "c": 0,
+              "d": 1,
+              "complexity": 0,
+              "cost": 0
+            }
+          },
+          {
+            "text": null,
+            "score": {
+              "c": 0,
+              "d": 0,
+              "complexity": 1,
+              "cost": 0
+            }
+          }
+        ]
+      },
+      {
+        "q": "¿Qué consecuencia difícil de tu postura aceptarías?",
+        "opts": [
+          {
+            "text": "Que una transición hacia un sistema público sea caótica en el corto plazo, con riesgos de desabastecimiento de servicios.",
+            "score": {
+              "c": 2,
+              "d": 0,
+              "complexity": 1,
+              "cost": 1
+            }
+          },
+          {
+            "text": "Que mantener un sistema con aseguradoras implique seguir con incentivos que llevan a negar tratamientos a los más enfermos.",
+            "score": {
+              "c": 0,
+              "d": 2,
+              "complexity": 1,
+              "cost": 1
+            }
+          },
+          {
+            "text": "Aceptaría una transición difícil si reduce de verdad los incentivos de lucro en salud y protege mejor a pacientes críticos.",
+            "score": {
+              "c": 1,
+              "d": 0,
+              "complexity": 0,
+              "cost": 0
+            }
+          },
+          {
+            "text": "Preferiría corregir el sistema existente antes que abrir una transición incierta con riesgos inmediatos para pacientes.",
+            "score": {
+              "c": 0,
+              "d": 1,
+              "complexity": 0,
+              "cost": 0
+            }
+          },
+          {
+            "text": null,
+            "score": {
+              "c": 0,
+              "d": 0,
+              "complexity": 1,
+              "cost": 0
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "identidad",
+    "name": "Identidad y valores sociales",
+    "aspects": [
+      {
+        "q": "¿Qué desafío de convivencia social te parece más importante en Colombia?",
+        "opts": [
+          {
+            "text": "La discriminación sistemática contra mujeres, indígenas, afrodescendientes y personas LGBTQ+ que limita sus oportunidades reales.",
+            "score": {
+              "c": 2,
+              "d": 0,
+              "complexity": 1,
+              "cost": 0
+            }
+          },
+          {
+            "text": "La pérdida de referentes comunes de convivencia: sin valores compartidos, la sociedad se fragmenta en grupos irreconciliables.",
+            "score": {
+              "c": 0,
+              "d": 2,
+              "complexity": 1,
+              "cost": 0
+            }
+          },
+          {
+            "text": "Machismo, racismo y homofobia atraviesan muchos problemas sociales; ignorarlos deja intacta una parte importante del conflicto.",
+            "score": {
+              "c": 1,
+              "d": 0,
+              "complexity": 0,
+              "cost": 0
+            }
+          },
+          {
+            "text": "La pérdida de referentes familiares y valores compartidos debilita la convivencia; sin esa base, muchas políticas llegan tarde.",
+            "score": {
+              "c": 0,
+              "d": 1,
+              "complexity": 0,
+              "cost": 0
+            }
+          },
+          {
+            "text": null,
+            "score": {
+              "c": 0,
+              "d": 0,
+              "complexity": 1,
+              "cost": 0
+            }
+          }
+        ]
+      },
+      {
+        "q": "¿Qué situación te parece más problemática?",
+        "opts": [
+          {
+            "text": "Que una persona sea discriminada o violentada por su identidad sexual, étnica o de género.",
+            "score": {
+              "c": 2,
+              "d": 0,
+              "complexity": 1,
+              "cost": 0
+            }
+          },
+          {
+            "text": "Que se impongan visiones de sociedad que contradicen los valores morales de la mayoría sin debate democrático.",
+            "score": {
+              "c": 0,
+              "d": 2,
+              "complexity": 1,
+              "cost": 0
+            }
+          },
+          {
+            "text": "Que defender valores tradicionales se convierta automáticamente en sospecha moral; eso empobrece el debate democrático.",
+            "score": {
+              "c": 0,
+              "d": 1,
+              "complexity": 0,
+              "cost": 0
+            }
+          },
+          {
+            "text": "Que la discriminación se trate como un tema secundario, aunque siga limitando oportunidades reales en la vida cotidiana.",
+            "score": {
+              "c": 1,
+              "d": 0,
+              "complexity": 0,
+              "cost": 0
+            }
+          },
+          {
+            "text": null,
+            "score": {
+              "c": 0,
+              "d": 0,
+              "complexity": 1,
+              "cost": 0
+            }
+          }
+        ]
+      },
+      {
+        "q": "¿Cómo debería el Estado gestionar la diversidad social?",
+        "opts": [
+          {
+            "text": "Con políticas activas de reconocimiento y protección de minorías: la igualdad formal no basta ante desigualdades históricas.",
+            "score": {
+              "c": 2,
+              "d": 0,
+              "complexity": 1,
+              "cost": 0
+            }
+          },
+          {
+            "text": "Garantizando las mismas leyes para todos, sin tratos diferenciados: la igualdad ante la ley es el único principio justo.",
+            "score": {
+              "c": 0,
+              "d": 2,
+              "complexity": 1,
+              "cost": 0
+            }
+          },
+          {
+            "text": "Dando más peso a comunidades históricamente excluidas cuando las decisiones las afectan directamente.",
+            "score": {
+              "c": 1,
+              "d": 0,
+              "complexity": 0,
+              "cost": 0
+            }
+          },
+          {
+            "text": "Protegiendo valores e instituciones comunes, para que la diversidad no termine fragmentando la convivencia.",
+            "score": {
+              "c": 0,
+              "d": 1,
+              "complexity": 0,
+              "cost": 0
+            }
+          },
+          {
+            "text": null,
+            "score": {
+              "c": 0,
+              "d": 0,
+              "complexity": 1,
+              "cost": 0
+            }
+          }
+        ]
+      },
+      {
+        "q": "¿Qué consecuencia difícil de tu postura aceptarías?",
+        "opts": [
+          {
+            "text": "Que las políticas de inclusión activa generen tensiones culturales y resistencia en sectores que sienten sus valores desplazados.",
+            "score": {
+              "c": 2,
+              "d": 0,
+              "complexity": 1,
+              "cost": 1
+            }
+          },
+          {
+            "text": "Que priorizar la cohesión cultural implique que minorías sigan sufriendo exclusión sin protección institucional suficiente.",
+            "score": {
+              "c": 0,
+              "d": 2,
+              "complexity": 1,
+              "cost": 1
+            }
+          },
+          {
+            "text": "Aceptaría tensiones culturales si las políticas de inclusión reducen exclusiones reales y amplían derechos efectivos.",
+            "score": {
+              "c": 1,
+              "d": 0,
+              "complexity": 0,
+              "cost": 0
+            }
+          },
+          {
+            "text": "Priorizaría cohesión social, aunque eso implique pedir cierta adaptación a grupos con demandas culturales distintas.",
+            "score": {
+              "c": 0,
+              "d": 1,
+              "complexity": 0,
+              "cost": 0
+            }
+          },
+          {
+            "text": null,
+            "score": {
+              "c": 0,
+              "d": 0,
+              "complexity": 1,
+              "cost": 0
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ambiente",
+    "name": "Medio ambiente y desarrollo",
+    "aspects": [
+      {
+        "q": "¿Qué riesgo ambiental te parece más importante para Colombia?",
+        "opts": [
+          {
+            "text": "La deforestación y la minería ilegal están destruyendo ecosistemas y fuentes de agua que no se recuperan en generaciones.",
+            "score": {
+              "c": 2,
+              "d": 0,
+              "complexity": 1,
+              "cost": 0
+            }
+          },
+          {
+            "text": "La interferencia política en el sector energético compromete la soberanía y la sostenibilidad financiera del país.",
+            "score": {
+              "c": 0,
+              "d": 2,
+              "complexity": 1,
+              "cost": 0
+            }
+          },
+          {
+            "text": "El extractivismo actual choca con la sostenibilidad; mejorar la gestión no basta si no cambia la lógica del modelo.",
+            "score": {
+              "c": 1,
+              "d": 0,
+              "complexity": 0,
+              "cost": 0
+            }
+          },
+          {
+            "text": "Un ambientalismo demasiado restrictivo puede frenar desarrollo en un país que aún necesita empleo, infraestructura e ingresos.",
+            "score": {
+              "c": 0,
+              "d": 1,
+              "complexity": 0,
+              "cost": 0
+            }
+          },
+          {
+            "text": null,
+            "score": {
+              "c": 0,
+              "d": 0,
+              "complexity": 1,
+              "cost": 0
+            }
+          }
+        ]
+      },
+      {
+        "q": "¿Qué te parece más urgente en materia ambiental?",
+        "opts": [
+          {
+            "text": "Proteger los páramos, los ríos y la selva: son bienes comunes irreemplazables que una vez destruidos no vuelven.",
+            "score": {
+              "c": 2,
+              "d": 0,
+              "complexity": 1,
+              "cost": 0
+            }
+          },
+          {
+            "text": "Garantizar que Colombia aproveche sus recursos naturales para financiar desarrollo social antes de que se agoten o pierdan valor.",
+            "score": {
+              "c": 0,
+              "d": 2,
+              "complexity": 1,
+              "cost": 0
+            }
+          },
+          {
+            "text": "Frenar de forma muy decidida la extracción de recursos no renovables, porque cada año de demora aumenta la deuda ambiental.",
+            "score": {
+              "c": 1,
+              "d": 0,
+              "complexity": 0,
+              "cost": 0
+            }
+          },
+          {
+            "text": "La protección ambiental debe equilibrarse con urgencias sociales; Colombia no puede sacrificar desarrollo sin alternativas reales.",
+            "score": {
+              "c": 0,
+              "d": 1,
+              "complexity": 0,
+              "cost": 0
+            }
+          },
+          {
+            "text": null,
+            "score": {
+              "c": 0,
+              "d": 0,
+              "complexity": 1,
+              "cost": 0
+            }
+          }
+        ]
+      },
+      {
+        "q": "¿Qué política energética y ambiental adoptarías?",
+        "opts": [
+          {
+            "text": "Transición energética planificada con fecha concreta, inversión en renovables y acompañamiento a regiones dependientes del petróleo.",
+            "score": {
+              "c": 2,
+              "d": 0,
+              "complexity": 1,
+              "cost": 0
+            }
+          },
+          {
+            "text": "Explotación responsable con tecnología limpia y apertura a inversión privada en energías alternativas como complemento.",
+            "score": {
+              "c": 0,
+              "d": 2,
+              "complexity": 1,
+              "cost": 0
+            }
+          },
+          {
+            "text": "Suspender nuevas exploraciones extractivas y acelerar alternativas fiscales y productivas para compensar la transición.",
+            "score": {
+              "c": 1,
+              "d": 0,
+              "complexity": 0,
+              "cost": 0
+            }
+          },
+          {
+            "text": "Simplificar regulaciones ambientales que bloquean inversión, manteniendo controles básicos y más innovación privada.",
+            "score": {
+              "c": 0,
+              "d": 1,
+              "complexity": 0,
+              "cost": 0
+            }
+          },
+          {
+            "text": null,
+            "score": {
+              "c": 0,
+              "d": 0,
+              "complexity": 1,
+              "cost": 0
+            }
+          }
+        ]
+      },
+      {
+        "q": "¿Qué consecuencia difícil de tu postura aceptarías?",
+        "opts": [
+          {
+            "text": "Que acelerar la transición energética genere pérdida de ingresos fiscales y crisis en regiones dependientes del petróleo.",
+            "score": {
+              "c": 2,
+              "d": 0,
+              "complexity": 1,
+              "cost": 1
+            }
+          },
+          {
+            "text": "Que continuar con explotación intensiva pueda generar daños ambientales irreversibles en ecosistemas estratégicos.",
+            "score": {
+              "c": 0,
+              "d": 2,
+              "complexity": 1,
+              "cost": 1
+            }
+          },
+          {
+            "text": "Aceptaría costos económicos de corto plazo si la transición protege ecosistemas críticos para las próximas generaciones.",
+            "score": {
+              "c": 1,
+              "d": 0,
+              "complexity": 0,
+              "cost": 0
+            }
+          },
+          {
+            "text": "Aceptaría ciertos riesgos ambientales si el crecimiento genera recursos para enfrentar mejor los daños y financiar transición.",
+            "score": {
+              "c": 0,
+              "d": 1,
+              "complexity": 0,
+              "cost": 0
+            }
+          },
+          {
+            "text": null,
+            "score": {
+              "c": 0,
+              "d": 0,
+              "complexity": 1,
+              "cost": 0
+            }
+          }
+        ]
+      }
+    ]
+  }
+];
+
+let weights = Object.fromEntries(DIMS.map(d => [d.id, 0]));
+let answers = {};
+let currentDim = 0;
+let currentAspect = 0;
+let optionOrders = {};
+let isSimulatedRun = false;
+
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function keyFor(di, ai) { return `${di}-${ai}`; }
+
+function shuffleArray(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function getOptionOrder(di, ai) {
+  const key = keyFor(di, ai);
+  if (!optionOrders[key]) {
+    const opts = DIMS[di].aspects[ai].opts;
+    const noInfo = opts.map((opt, idx) => opt.text === null ? idx : null).filter(idx => idx !== null);
+    const regular = opts.map((_, idx) => idx).filter(idx => !noInfo.includes(idx));
+    optionOrders[key] = noInfo.concat(shuffleArray(regular));
+  }
+  return optionOrders[key];
+}
+
+function resetSessionState() {
+  answers = {};
+  optionOrders = {};
+  weights = Object.fromEntries(DIMS.map(d => [d.id, 0]));
+  isSimulatedRun = false;
+}
+
+function buildPonderGrid() {
+  const grid = document.getElementById('ponder-grid');
+  grid.innerHTML = '';
+  DIMS.forEach(d => {
+    const div = document.createElement('div');
+    div.className = 'ponder-item';
+    div.innerHTML = `<div class="ponder-name">${d.name}</div>
+      <div class="ponder-row">
+        <input type="range" min="0" max="5" step="1" value="${weights[d.id]}" id="w-${d.id}" oninput="updateWeight('${d.id}',this.value)">
+        <span class="ponder-val" id="wv-${d.id}">${weights[d.id]}</span>
+      </div>`;
+    grid.appendChild(div);
+  });
+  updatePtsLeft();
+}
+
+function updateWeight(id, val) {
+  const old = weights[id];
+  const total = Object.values(weights).reduce((a,b)=>a+b,0);
+  const newVal = parseInt(val, 10);
+  const diff = newVal - old;
+  if (total + diff > 10) {
+    document.getElementById('w-'+id).value = old;
+    document.getElementById('wv-'+id).textContent = old;
+    return;
+  }
+  weights[id] = newVal;
+  document.getElementById('wv-'+id).textContent = newVal;
+  updatePtsLeft();
+}
+
+function updatePtsLeft() {
+  const total = Object.values(weights).reduce((a,b)=>a+b,0);
+  const left = 10 - total;
+  const leftEl = document.getElementById('pts-left');
+  if (leftEl) leftEl.textContent = left;
+  const finishBtn = document.getElementById('btn-finish-ponder');
+  if (finishBtn) finishBtn.disabled = left !== 0;
+}
+
+function finishPonderAndShow() {
+  const left = 10 - Object.values(weights).reduce((a,b)=>a+b,0);
+  if (left !== 0) return;
+  showResults();
+}
+
+function startQuiz() {
+  resetSessionState();
+  isSimulatedRun = false;
+  currentDim = 0;
+  currentAspect = 0;
+  showScreen('screen-quiz');
+  renderQuestion();
+}
+
+function buildRandomWeights() {
+  const ids = DIMS.map(d => d.id);
+  const out = Object.fromEntries(ids.map(id => [id, 0]));
+  let remaining = 10;
+  while (remaining > 0) {
+    const available = ids.filter(id => out[id] < 5);
+    const id = available[Math.floor(Math.random() * available.length)];
+    out[id] += 1;
+    remaining -= 1;
+  }
+  return out;
+}
+
+function pickRandomAnswerIndex(asp) {
+  const noInfo = asp.opts.map((opt, idx) => opt.text === null ? idx : null).filter(idx => idx !== null);
+  const regular = asp.opts.map((opt, idx) => opt.text !== null ? idx : null).filter(idx => idx !== null);
+  if (noInfo.length && Math.random() < 0.10) return noInfo[0];
+  return regular[Math.floor(Math.random() * regular.length)];
+}
+
+function simulateResponses() {
+  resetSessionState();
+  isSimulatedRun = true;
+  DIMS.forEach((dim, di) => {
+    dim.aspects.forEach((asp, ai) => {
+      answers[keyFor(di, ai)] = pickRandomAnswerIndex(asp);
+      getOptionOrder(di, ai);
+    });
+  });
+  weights = buildRandomWeights();
+  showResults();
+}
+
+function renderQuestion() {
+  const dim = DIMS[currentDim];
+  const asp = dim.aspects[currentAspect];
+  const totalQ = DIMS.length * 4;
+  const currentQ = currentDim * 4 + currentAspect;
+  document.getElementById('progress-fill').style.width = Math.round(((currentQ+1)/totalQ)*100)+'%';
+  document.getElementById('dim-label').textContent = `Tema ${currentDim+1} de ${DIMS.length}: ${dim.name}`;
+  document.getElementById('dim-title').textContent = '';
+  document.getElementById('aspect-q').textContent = asp.q;
+  document.getElementById('aspect-counter').textContent = `Pregunta ${currentAspect+1} de 4`;
+  const key = keyFor(currentDim, currentAspect);
+  const selected = answers[key];
+  const list = document.getElementById('options-list');
+  list.innerHTML = '';
+  getOptionOrder(currentDim, currentAspect).forEach((originalIdx) => {
+    const opt = asp.opts[originalIdx];
+    const btn = document.createElement('button');
+    btn.className = 'opt-btn' + (opt.text===null?' noinfo':'') + (selected===originalIdx?' selected':'');
+    btn.textContent = opt.text===null ? 'No tengo suficiente información para decidir esto.' : opt.text;
+    btn.onclick = () => selectOption(originalIdx);
+    list.appendChild(btn);
+  });
+  document.getElementById('btn-back').style.visibility = (currentDim===0&&currentAspect===0)?'hidden':'visible';
+}
+
+function selectOption(originalIdx) {
+  const key = keyFor(currentDim, currentAspect);
+  answers[key] = originalIdx;
+  renderQuestion();
+}
+
+function goNext() {
+  const key = keyFor(currentDim, currentAspect);
+  if (answers[key]===undefined) {
+    const list = document.getElementById('options-list');
+    list.style.outline = '2px solid var(--danger)';
+    list.style.borderRadius = '18px';
+    setTimeout(()=>{ list.style.outline=''; }, 900);
+    return;
+  }
+  if (currentAspect < 3) {
+    currentAspect++;
+  } else if (currentDim < DIMS.length-1) {
+    currentDim++;
+    currentAspect=0;
+  } else {
+    buildPonderGrid();
+    showScreen('screen-ponder');
+    return;
+  }
+  renderQuestion();
+}
+
+function goBack() {
+  if (currentAspect > 0) {
+    currentAspect--;
+  } else if (currentDim > 0) {
+    currentDim--;
+    currentAspect=3;
+  }
+  renderQuestion();
+}
+
+
+let lastShareSummary = '';
+
+function escapeHtml(value) {
+  return String(value ?? '').replace(/[&<>'"]/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[ch]));
+}
+
+function leanFromScore(score) {
+  if (!score) return 'mix';
+  if ((score.c || 0) > (score.d || 0)) return 'c';
+  if ((score.d || 0) > (score.c || 0)) return 'd';
+  return 'mix';
+}
+
+function leanLabel(lean) {
+  if (lean === 'c') return 'Más cerca de Cepeda';
+  if (lean === 'd') return 'Más cerca de De la Espriella';
+  if (lean === 'noinfo') return 'Respuesta cautelosa';
+  return 'Respuesta mixta';
+}
+
+function shortText(txt, max = 180) {
+  if (!txt) return 'No tengo suficiente información para decidir esto.';
+  return txt.length > max ? txt.slice(0, max - 1).trim() + '…' : txt;
+}
+
+function selectedEntriesFromScores(dimScores) {
+  const entries = [];
+  DIMS.forEach((dim, di) => {
+    dim.aspects.forEach((asp, ai) => {
+      const ans = answers[keyFor(di, ai)];
+      if (ans === undefined) return;
+      const opt = asp.opts[ans];
+      const isNoInfo = opt.text === null;
+      entries.push({
+        theme: dim.name,
+        question: asp.q,
+        text: isNoInfo ? 'No tengo suficiente información para decidir esto.' : opt.text,
+        lean: isNoInfo ? 'noinfo' : leanFromScore(opt.score),
+        strength: isNoInfo ? 0 : Math.max(opt.score.c || 0, opt.score.d || 0),
+        cost: !!(opt.score && opt.score.cost),
+        weight: dimScores[dim.id]?.weight || 0,
+        themeLean: dimScores[dim.id]?.c > dimScores[dim.id]?.d ? 'c' : dimScores[dim.id]?.d > dimScores[dim.id]?.c ? 'd' : 'mix'
+      });
+    });
+  });
+  return entries;
+}
+
+function uniqueEvidence(items) {
+  const seen = new Set();
+  const out = [];
+  items.forEach(item => {
+    const key = item.theme + '|' + item.text;
+    if (!seen.has(key)) { seen.add(key); out.push(item); }
+  });
+  return out;
+}
+
+function pickEvidenceExamples(dimScores, overallLean) {
+  const entries = selectedEntriesFromScores(dimScores);
+  const target = overallLean === 'Cepeda' ? 'c' : overallLean === 'De la Espriella' ? 'd' : null;
+  const opposite = target === 'c' ? 'd' : target === 'd' ? 'c' : null;
+  let chosen = [];
+
+  if (target) {
+    chosen = chosen.concat(
+      entries.filter(e => e.lean === target)
+        .sort((a,b) => (b.weight - a.weight) || (b.strength - a.strength))
+        .slice(0, 2)
+        .map(e => ({...e, reason: `Esta respuesta empuja tu resultado hacia ${overallLean}, sobre todo porque el tema tuvo peso en tus prioridades.`}))
+    );
+    chosen = chosen.concat(
+      entries.filter(e => e.lean === opposite)
+        .sort((a,b) => (b.weight - a.weight) || (b.strength - a.strength))
+        .slice(0, 1)
+        .map(e => ({...e, reason: 'Esta respuesta muestra que tu resultado no es lineal. En este punto te acercaste a la otra opción.'}))
+    );
+  } else {
+    chosen = chosen.concat(
+      entries.filter(e => e.lean === 'c' || e.lean === 'd')
+        .sort((a,b) => (b.weight - a.weight) || (b.strength - a.strength))
+        .slice(0, 3)
+        .map(e => ({...e, reason: 'Esta respuesta ayuda a entender por qué tu resultado quedó equilibrado o mezclado.'}))
+    );
+  }
+
+  chosen = chosen.concat(
+    entries.filter(e => e.cost)
+      .sort((a,b) => b.weight - a.weight)
+      .slice(0, 1)
+      .map(e => ({...e, reason: 'Esta respuesta es importante porque reconoces una consecuencia incómoda de tu propia postura.'}))
+  );
+  chosen = chosen.concat(
+    entries.filter(e => e.lean === 'noinfo')
+      .sort((a,b) => b.weight - a.weight)
+      .slice(0, 1)
+      .map(e => ({...e, reason: 'Aquí aparece una zona de duda o falta de información. Eso también ayuda a leer tu resultado.'}))
+  );
+
+  const fallback = entries.filter(e => e.lean !== 'noinfo')
+    .sort((a,b) => (b.weight - a.weight) || (b.strength - a.strength))
+    .map(e => ({...e, reason: 'Esta respuesta también pesó en la lectura general.'}));
+
+  return uniqueEvidence(chosen.concat(fallback)).slice(0, 5);
+}
+
+function renderEvidenceExamples(dimScores, overallLean) {
+  const grid = document.getElementById('evidence-grid');
+  if (!grid) return [];
+  const examples = pickEvidenceExamples(dimScores, overallLean);
+  grid.innerHTML = '';
+  examples.forEach(ex => {
+    const card = document.createElement('article');
+    card.className = 'evidence-card';
+    const leanCls = ex.lean === 'c' ? 'c' : ex.lean === 'd' ? 'd' : '';
+    card.innerHTML = `
+      <div class="evidence-top">
+        <span class="evidence-theme">${escapeHtml(ex.theme)}</span>
+        <span class="lean-pill ${leanCls}">${escapeHtml(leanLabel(ex.lean))}</span>
+      </div>
+      <p class="evidence-reason">${escapeHtml(ex.reason)}</p>
+      <p class="evidence-question"><span>Pregunta</span>${escapeHtml(shortText(ex.question, 220))}</p>
+      <div class="evidence-quote"><span>Respuesta elegida</span>“${escapeHtml(shortText(ex.text))}”</div>`;
+    grid.appendChild(card);
+  });
+  return examples;
+}
+
+function showToast(message) {
+  const el = document.getElementById('toast');
+  if (!el) return;
+  el.textContent = message;
+  el.classList.add('active');
+  setTimeout(() => el.classList.remove('active'), 1800);
+}
+
+function copySummary() {
+  if (!lastShareSummary) return;
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(lastShareSummary).then(() => showToast('Resumen copiado'));
+  } else {
+    const area = document.createElement('textarea');
+    area.value = lastShareSummary;
+    document.body.appendChild(area);
+    area.select();
+    document.execCommand('copy');
+    document.body.removeChild(area);
+    showToast('Resumen copiado');
+  }
+}
+
+function buildPlainSummary(overallLean, dimScores, indicators, examples) {
+  const themes = DIMS.map(dim => {
+    const sc = dimScores[dim.id];
+    const lean = sc.c > sc.d ? 'Cepeda' : sc.d > sc.c ? 'De la Espriella' : 'Mixto';
+    return `${dim.name}: ${lean}${sc.weight ? `, peso ${sc.weight}` : ''}`;
+  }).join('\n');
+  const evidence = examples.map(ex => `- ${ex.theme}\n  Pregunta: ${shortText(ex.question, 180)}\n  Respuesta: ${shortText(ex.text, 150)}`).join('\n');
+  const simulated = isSimulatedRun ? '\n\nNota: este resumen viene de una simulación aleatoria usada para probar el funcionamiento del quiz.' : '';
+  return `Brújula de decisión Colombia 2026\n\nResultado general: ${overallLean}\n\nCercanía por tema:\n${themes}\n\nAlgunas respuestas que explican el resultado:\n${evidence}${simulated}`;
+}
+
+function showResults() {
+  showScreen('screen-results');
+  const dimScores = {};
+  let totalC=0, totalD=0;
+  DIMS.forEach((dim,di) => {
+    let dc=0, dd=0;
+    dim.aspects.forEach((asp,ai) => {
+      const key=keyFor(di, ai);
+      const ans=answers[key];
+      if(ans===undefined) return;
+      const opt=asp.opts[ans];
+      if(opt.text===null) return;
+      dc+=opt.score.c; dd+=opt.score.d;
+      totalC+=opt.score.c; totalD+=opt.score.d;
+    });
+    dimScores[dim.id]={c:dc,d:dd,name:dim.name,weight:weights[dim.id]};
+  });
+
+  const affinGrid = document.getElementById('affin-grid');
+  affinGrid.innerHTML = '';
+  DIMS.forEach(dim => {
+    const sc = dimScores[dim.id];
+    const total = sc.c+sc.d||1;
+    const cPct = Math.round((sc.c/total)*50);
+    const dPct = Math.round((sc.d/total)*50);
+    const row = document.createElement('div');
+    row.className='affin-row';
+    row.innerHTML=`<span class="affin-dim">${escapeHtml(dim.name)}</span>
+      <div class="affin-bar-wrap" title="${escapeHtml(dim.name)}: Cepeda ${sc.c}, De la Espriella ${sc.d}">
+        <div class="affin-center"></div>
+        <div class="affin-bar-c" style="width:${cPct}%"></div>
+        <div class="affin-bar-d" style="width:${dPct}%"></div>
+      </div>`;
+    affinGrid.appendChild(row);
+  });
+
+  const wDiv = document.getElementById('weighted-results');
+  wDiv.innerHTML='';
+  let wC=0,wD=0;
+  const weightedContribs = DIMS.map(dim => {
+    const sc = dimScores[dim.id];
+    const w = sc.weight || 0;
+    const cWeighted = sc.c * w;
+    const dWeighted = sc.d * w;
+    const net = cWeighted - dWeighted;
+    if (w > 0) { wC += cWeighted; wD += dWeighted; }
+    return { id: dim.id, name: dim.name, c: sc.c, d: sc.d, weight: w, cWeighted, dWeighted, net };
+  });
+
+  const activeContribs = weightedContribs.filter(item => item.weight > 0);
+  const maxAbsNet = Math.max(1, ...activeContribs.map(item => Math.abs(item.net)));
+  const explainer = document.createElement('p');
+  explainer.className = 'weighted-explain';
+  explainer.textContent = 'Esta parte no vuelve a calcular tus respuestas: toma el puntaje de cada tema y lo multiplica por el peso que tú le diste. Por eso un tema muy importante para ti puede mover más el resultado final que otros temas donde también tuviste cercanía.';
+  wDiv.appendChild(explainer);
+
+  activeContribs.forEach(item => {
+    const lean = item.net > 0 ? 'Cepeda' : item.net < 0 ? 'De la Espriella' : 'sin efecto neto';
+    const cls = item.net > 0 ? 'val-cepeda' : item.net < 0 ? 'val-espriella' : 'val-mix';
+    const netLabel = item.net === 0 ? '0 pts netos' : `+${Math.abs(item.net)} pts netos hacia ${lean}`;
+    const barWidth = Math.round((Math.abs(item.net) / maxAbsNet) * 50);
+    const fill = item.net === 0 ? '' : `<div class="net-bar-fill ${item.net > 0 ? 'to-c' : 'to-d'}" style="width:${barWidth}%"></div>`;
+    const row = document.createElement('article');
+    row.className = 'weighted-contrib-card';
+    row.innerHTML = `
+      <div class="weighted-contrib-head">
+        <div>
+          <div class="weighted-theme-name">${escapeHtml(item.name)}</div>
+          <div class="weighted-theme-meta">Peso elegido: ${item.weight}/10</div>
+        </div>
+        <div class="weighted-net ${cls}">${netLabel}</div>
+      </div>
+      <div class="weighted-formula">Tus respuestas en este tema: Cepeda ${item.c}, De la Espriella ${item.d}. Al aplicar el peso: ${item.c} × ${item.weight} = ${item.cWeighted} frente a ${item.d} × ${item.weight} = ${item.dWeighted}.</div>
+      <div class="net-bar" aria-label="Aporte neto de ${escapeHtml(item.name)}">
+        <div class="net-bar-mid"></div>
+        ${fill}
+      </div>`;
+    wDiv.appendChild(row);
+  });
+
+  const overallLean = wC>wD?'Cepeda':wC<wD?'De la Espriella':'sin diferencia clara';
+  const overallCls = wC>wD?'val-cepeda':wC<wD?'val-espriella':'val-mix';
+  const totalNet = wC - wD;
+  const totalNetText = totalNet === 0 ? 'No hay diferencia neta entre ambas opciones.' : `Diferencia final: +${Math.abs(totalNet)} pts hacia ${totalNet > 0 ? 'Cepeda' : 'De la Espriella'}.`;
+  const sumRow=document.createElement('div');
+  sumRow.className='weighted-total-card';
+  sumRow.innerHTML=`
+    <div class="weighted-total-main">
+      <span style="font-size:14px;font-weight:850">Resultado al aplicar tus prioridades</span>
+      <span class="weighted-val ${overallCls}" style="font-size:15px">${overallLean}</span>
+    </div>
+    <div class="weighted-total-detail">Total ponderado: Cepeda ${wC} pts, De la Espriella ${wD} pts. ${totalNetText}</div>`;
+  wDiv.appendChild(sumRow);
+
+  const resultHero = document.getElementById('result-hero');
+  const weightedTotal = wC + wD || 1;
+  const cShare = Math.round((wC / weightedTotal) * 100);
+  const dShare = Math.round((wD / weightedTotal) * 100);
+  const topTheme = DIMS.map(dim => {
+    const sc = dimScores[dim.id];
+    return {name: dim.name, weight: sc.weight || 0, impact: Math.abs(sc.c - sc.d) * (sc.weight || 0), lean: sc.c>sc.d?'Cepeda':sc.d>sc.c?'De la Espriella':'Mixto'};
+  }).sort((a,b) => (b.impact - a.impact) || (b.weight - a.weight))[0];
+  resultHero.innerHTML = `
+    <section class="result-hero-card">
+      <div class="hero-label">Resultado general</div>
+      <div class="hero-title ${overallCls}">${overallLean}</div>
+      <p class="hero-copy">Esta lectura sale de tus respuestas y de los temas que decidiste poner a pesar más. No es una recomendación de voto ni una predicción de buen gobierno.</p>
+      ${isSimulatedRun ? '<p class="simulation-note">Estás viendo un resultado generado con respuestas simuladas. Sirve para probar el reporte, no para interpretar una posición real.</p>' : ''}
+      <div class="hero-balance" aria-label="Balance del resultado ponderado">
+        <div class="hero-balance-c" style="width:${cShare/2}%"></div>
+        <div class="hero-balance-d" style="width:${dShare/2}%"></div>
+        <div class="hero-balance-mid"></div>
+      </div>
+    </section>
+    <section class="result-hero-card">
+      <div class="hero-label">Lo que más movió el resultado</div>
+      <div class="hero-stats">
+        <div class="hero-stat"><span>Tema con mayor impacto</span><strong>${escapeHtml(topTheme?.name || 'Sin dato')}</strong></div>
+        <div class="hero-stat"><span>En ese tema te acercaste a</span><strong>${escapeHtml(topTheme?.lean || 'Mixto')}</strong></div>
+        <div class="hero-stat"><span>Respuestas guardadas</span><strong>Solo en tu navegador</strong></div>
+      </div>
+    </section>`;
+
+  const dimProcess = DIMS.map((dim,di) => {
+    let high = 0, noInfo = 0, costRecognized = 0;
+    dim.aspects.forEach((asp,ai) => {
+      const key = keyFor(di, ai);
+      const ans = answers[key];
+      if(ans===undefined) return;
+      const opt = asp.opts[ans];
+      if(opt.text===null){ noInfo++; return; }
+      if(opt.score.c===1 || opt.score.d===1) high++;
+      if(ai===3 && opt.score.cost) costRecognized = 1;
+    });
+    const sc = dimScores[dim.id];
+    const lean = sc.c>sc.d ? 'c' : sc.d>sc.c ? 'd' : 'mix';
+    return {id:dim.id, high, noInfo, costRecognized, lean};
+  });
+
+  const costScore = dimProcess.reduce((a,d)=>a+d.costRecognized,0);
+  const nuanceScore = dimProcess.reduce((a,d)=>a + ((d.noInfo>0 || d.high<=1) ? 1 : 0),0);
+  const cLeans = dimProcess.filter(d=>d.lean==='c').length;
+  const dLeans = dimProcess.filter(d=>d.lean==='d').length;
+  const consistScore = Math.max(cLeans,dLeans);
+  const certaintyScore = dimProcess.filter(d=>d.high>=2 && d.noInfo===0).length;
+  const noInfoThemes = dimProcess.filter(d=>d.noInfo>0).length;
+
+  const indicators=[
+    {
+      title:'Consecuencias que aceptas', score:costScore, max:8, color:'var(--blue)',
+      desc: costScore>=6?'En varios temas aceptaste mirar también el costo incómodo de la postura que prefieres.':costScore>=3?'Reconoces algunas consecuencias difíciles, aunque en otros temas priorizaste más el beneficio esperado.':'Tus respuestas muestran más los beneficios de tu postura que sus posibles costos.'
+    },
+    {
+      title:'Espacio para matices', score:nuanceScore, max:8, color:'var(--green)',
+      desc:nuanceScore>=6?'En varios temas dejaste espacio para duda, contexto o explicaciones no tan simples.':nuanceScore>=3?'Hay temas donde muestras matices y otros donde respondes con más firmeza.':'Tus respuestas tienden a cerrar rápido la discusión. Puede ser convicción, pero conviene revisar cada tema por separado.'
+    },
+    {
+      title:'Coherencia entre temas', score:consistScore, max:8, color:'var(--purple)',
+      desc:consistScore>=6?'Tus respuestas siguen una orientación bastante clara en la mayoría de temas.':consistScore>=3?'Tienes una orientación general, pero con cambios relevantes según el tema.':'Tus respuestas cambian mucho según el tema. Eso puede reflejar una decisión muy caso por caso.'
+    },
+    {
+      title:'Respuestas muy firmes', score:certaintyScore, max:8, color:'#ba7517',
+      desc:certaintyScore>=6?'En muchos temas elegiste respuestas muy marcadas. Vale revisar si esa firmeza viene de información concreta o de una posición previa.':certaintyScore>=3?'Tienes convicciones fuertes en varios temas, pero no en todos.':'Tu resultado mezcla convicciones, dudas y matices sin concentrar demasiada certeza.'
+    }
+  ];
+
+  const indGrid=document.getElementById('indicators-grid');
+  indGrid.innerHTML='';
+  indicators.forEach(ind=>{
+    const card=document.createElement('div');
+    card.className='indicator-card';
+    const width = Math.round((ind.score/ind.max)*100);
+    card.innerHTML=`<div class="ind-title">${escapeHtml(ind.title)}</div>
+      <div class="ind-score-row">
+        <div class="ind-score-bar"><div class="ind-score-fill" style="width:${width}%;background:${ind.color}"></div></div>
+        <span class="ind-score-val">${ind.score}/${ind.max}</span>
+      </div>
+      <div class="ind-desc">${escapeHtml(ind.desc)}</div>`;
+    indGrid.appendChild(card);
+  });
+
+  const examples = renderEvidenceExamples(dimScores, overallLean);
+
+  let profileName, profileDesc;
+  const isC = wC>wD, isD = wD>wC, isMix = wC===wD;
+  const isHigh = certaintyScore>=5 && costScore<=3;
+  const crossCount = dimProcess.filter(d => (isC && d.lean==='d') || (isD && d.lean==='c')).length;
+
+  if(noInfoThemes>=4){
+    profileName='Resultado todavía abierto';
+    profileDesc=`Marcaste falta de información en varios temas. Eso no es indecisión: significa que tu resultado debería leerse como una primera orientación, no como una conclusión cerrada. Las respuestas destacadas arriba muestran en qué puntos conviene buscar información más concreta.`;
+  } else if((isC||isD) && crossCount>=2){
+    profileName=`Preferencia no lineal hacia ${overallLean}`;
+    profileDesc=`Tu resultado general se acerca más a ${overallLean}, pero no de forma uniforme. En varios temas aparecen respuestas que van en otra dirección. El cuestionario no interpreta eso como rechazo, contradicción o incoherencia. Solo muestra que tu decisión combina apoyos, dudas, riesgos y prioridades distintas.`;
+  } else if(isMix && nuanceScore>=5){
+    profileName='Resultado equilibrado por temas';
+    profileDesc=`Tus respuestas no se agrupan claramente alrededor de una sola opción. Eso puede indicar que evalúas cada tema por separado. En ese caso, la pregunta central no es “qué candidato me representa por completo”, sino “qué temas pesan más para mí y qué riesgos acepto”.`;
+  } else if(isHigh){
+    profileName=`Preferencia firme hacia ${overallLean}`;
+    profileDesc=`Tus respuestas muestran una orientación clara y varias posiciones fuertes. Eso puede reflejar convicciones importantes. La invitación es revisar las respuestas destacadas y preguntarte si la firmeza viene de información concreta en cada tema.`;
+  } else if((isC||isD) && nuanceScore>=5 && costScore>=5){
+    profileName=`Preferencia razonada hacia ${overallLean}`;
+    profileDesc=`Tus respuestas muestran una orientación general, pero también cierto reconocimiento de consecuencias y matices. No aparece como una preferencia automática: parece depender de temas concretos y de prioridades que tú mismo marcaste.`;
+  } else {
+    profileName=`Preferencia general hacia ${overallLean}`;
+    profileDesc=`Tu resultado apunta hacia ${overallLean}, con un nivel intermedio de matices. Para leerlo bien, mira sobre todo las respuestas que aparecen arriba: son las que ayudan a entender por qué el resultado se mueve en esa dirección.`;
+  }
+
+  document.querySelectorAll('.alert-card.generated').forEach(el=>el.remove());
+  if(certaintyScore>=6){
+    const alert=document.createElement('div');
+    alert.className='alert-card generated';
+    alert.innerHTML=`<p class="alert-text">En muchos temas elegiste respuestas muy firmes. Puede ser convicción, pero vale la pena revisar si esa firmeza viene del análisis de cada tema o de una posición general aplicada de antemano.</p>`;
+    document.getElementById('profile-card').insertAdjacentElement('beforebegin', alert);
+  }
+
+  document.getElementById('profile-card').innerHTML=`<div class="profile-card"><div class="profile-name">${escapeHtml(profileName)}</div><div class="profile-desc">${escapeHtml(profileDesc)}</div></div>`;
+
+  const intro = `Completaste los ${DIMS.length} temas. El resultado se organiza en cuatro partes: tu cercanía por tema, lo que más pesó para ti, tu forma de decidir y algunas preguntas con sus respuestas concretas para explicar la lectura final. Recuerda: esto no reemplaza información sobre programas, trayectoria, equipos de gobierno, viabilidad de propuestas ni contexto electoral.${isSimulatedRun ? ' Este resultado fue generado con respuestas simuladas para probar la herramienta.' : ''}`;
+  document.getElementById('results-intro').textContent = intro;
+  lastShareSummary = buildPlainSummary(overallLean, dimScores, indicators, examples);
+}
+
+function restartQuiz() {
+  resetSessionState();
+  currentDim=0;
+  currentAspect=0;
+  buildPonderGrid();
+  showScreen('screen-intro');
+}
+
+buildPonderGrid();
+</script>
+</body>
+</html>
